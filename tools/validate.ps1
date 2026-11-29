@@ -167,7 +167,8 @@ try {
     if (-not (
         $nativeSource.Contains('if(!s&&O(t)&&!a?.fromWotPlus)return!1;') -or
         $nativeSource.Contains('if(!s&&z(t)&&!a?.fromWotPlus)return!1;') -or
-        $nativeSource.Contains('if(!s&&P(t)&&!a?.fromWotPlus)return!1;')
+        $nativeSource.Contains('if(!s&&P(t)&&!a?.fromWotPlus)return!1;') -or
+        $nativeSource.Contains('if(!s&&k(t)&&!a?.fromWotPlus)return!1;')
     )) {
         throw 'Native rental filter does not preserve the client selection behavior.'
     }
@@ -210,14 +211,17 @@ try {
         $frontlineStream.Dispose()
     }
     if (-not $frontlineSource.Contains('for(let a=0;a<e.length;a+=h)t.push(e.slice(a,a+h))') -or
-        -not $frontlineSource.Contains('const n=t.at(-1);if(n)for(;n.length<h;)n.push(q_)')) {
+        -not ($frontlineSource.Contains('const n=t.at(-1);if(n)for(;n.length<h;)n.push(q_)') -or
+              $frontlineSource.Contains('const n=t.at(-1);if(n)for(;n.length<h;)n.push(Z_)'))) {
         throw 'Frontline carousel bundle does not chunk vehicles according to the configured row count.'
     }
     if (-not $frontlineSource.Contains('totalElements:1<h?x.length:b.length') -or
-        -not $frontlineSource.Contains('return 1<h?(0,nr.jsx)(ge,')) {
+        -not ($frontlineSource.Contains('return 1<h?(0,nr.jsx)(ge,') -or
+              $frontlineSource.Contains('return 1<h?(0,nr.jsx)(he,'))) {
         throw 'Frontline carousel bundle does not render three- and four-row carousels.'
     }
-    if (-not $frontlineSource.Contains('className:Sa(CR,2===s&&jR,3===s&&"hcc-native-carousel-page--3",4===s&&"hcc-native-carousel-page--4")')) {
+    if (-not ($frontlineSource.Contains('className:Sa(CR,2===s&&jR,3===s&&"hcc-native-carousel-page--3",4===s&&"hcc-native-carousel-page--4")') -or
+              $frontlineSource.Contains('className:cs(jR,2===s&&wR,3===s&&"hcc-native-carousel-page--3",4===s&&"hcc-native-carousel-page--4")'))) {
         throw 'Frontline carousel page does not apply the three- and four-row heights to its layout container.'
     }
     if (-not $frontlineSource.Contains('hccSortJson:r.hccSortJson') -or
@@ -228,7 +232,8 @@ try {
     }
     if (-not $frontlineSource.Contains('JSON.parse(e.requires.filters.model.hccSortJson.get()') -or
         -not $frontlineSource.Contains('hcc.filtered&&i.splice(0,i.length,...i.filter(e=>hccAllowed.has(String(e.id))||hccAllowed.has(String(e.inventoryId))))') -or
-        -not $frontlineSource.Contains('return 0}),ls(()=>a.set(i))')) {
+        -not ($frontlineSource.Contains('return 0}),ls(()=>a.set(i))') -or
+              $frontlineSource.Contains('return 0}),os(()=>a.set(i))'))) {
         throw 'Frontline rendered carousel list does not apply HCC filtering and sorting, including playlists.'
     }
     $tooltipBundle = $zip.GetEntry($tooltipBundlePath)
