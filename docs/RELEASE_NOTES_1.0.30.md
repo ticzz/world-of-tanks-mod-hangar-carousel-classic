@@ -9,3 +9,4 @@
 ## Requirements
 
 - OpenWG GameFace 1.2.2 or newer is required for the standalone WOTMOD.
+- To use the InGame Settingsmenu you need Aslain´s ModMenu, which u can safly install when you download his ModPack from [wgmods](https://wgmods.net/46/) or directly from [Aslain.com](https://aslain.com/)
