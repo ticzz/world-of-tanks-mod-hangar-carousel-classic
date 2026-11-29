@@ -31,7 +31,8 @@ class PersistentAlphaTests(unittest.TestCase):
         names = ('_load_persistent_alpha_cache', '_save_persistent_alpha_cache',
                  '_persistent_alpha_key', '_remember_persistent_alpha',
                  '_alpha_cache_key', '_alpha_damage', '_on_items_cache_sync_completed',
-                 '_patch_items_invalidation')
+                 '_patch_items_invalidation', '_install_native_patch',
+                 '_restore_native_patches')
         nodes = [node for node in tree.body
                  if isinstance(node, ast.FunctionDef) and node.name in names]
         self.assertEqual(len(nodes), len(names))
@@ -46,6 +47,7 @@ class PersistentAlphaTests(unittest.TestCase):
             os=os, io=io, json=json, tempfile=tempfile, hashlib=hashlib, time=time,
             OrderedDict=OrderedDict, PERSISTENT_ALPHA_MAX_ENTRIES=4096,
             ITEMS_INVALIDATION_CONTEXT={'result': None, 'full': True},
+            PATCHED_ATTRIBUTES=[], PATCHED_MAPPING_VALUES=[], _PATCH_MISSING=object(),
             PERSISTENT_ALPHA_PATH=self.path, VehicleParams=NativeParams,
             getClientVersion=lambda: self.version,
             getKpiFactors=lambda vehicle: Object(getFactor=lambda name: vehicle.kpi.get(name, 0)),
@@ -61,6 +63,7 @@ class PersistentAlphaTests(unittest.TestCase):
         self.new_session()
 
     def tearDown(self):
+        self.ns['_restore_native_patches']()
         shutil.rmtree(self.directory)
 
     def new_session(self):
