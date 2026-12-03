@@ -45,8 +45,8 @@ try {
 finally {
     $sha.Dispose()
 }
-if ($sourceHash -notin @('15B951A22F4008936B6B027B3D08366183831A27F60DA1F82FF10245C9F895DB', '0833E7990A009DA612A57BCDE8AEDEA8F6ADD7AC0D15D2BA2DAFCF536B9FBEB7')) {
-    throw "Unsupported Frontline hangar bundle $sourceHash; expected the verified WoT 2.4.1.1 or 2.4.2.0 bundle."
+if ($sourceHash -notin @('15B951A22F4008936B6B027B3D08366183831A27F60DA1F82FF10245C9F895DB', '0833E7990A009DA612A57BCDE8AEDEA8F6ADD7AC0D15D2BA2DAFCF536B9FBEB7', '54B5783CE5035EABF26A4145EFF533C35554082173D6649914EA6AD274A42A48')) {
+    throw "Unsupported Frontline hangar bundle $sourceHash; expected a verified WoT 2.4.1.1, 2.4.2.0 or 2.4.2.1 bundle."
 }
 
 $source = [Text.Encoding]::UTF8.GetString($sourceBytes)
@@ -109,7 +109,7 @@ $replacements = @(
     )
 )
 
-if ($sourceHash -eq '0833E7990A009DA612A57BCDE8AEDEA8F6ADD7AC0D15D2BA2DAFCF536B9FBEB7') {
+if ($sourceHash -in @('0833E7990A009DA612A57BCDE8AEDEA8F6ADD7AC0D15D2BA2DAFCF536B9FBEB7', '54B5783CE5035EABF26A4145EFF533C35554082173D6649914EA6AD274A42A48')) {
     # WoT 2.4.2.0 rebuilt this bundle: same patch points, other minified names
     $replacements = @(
         @(
@@ -169,6 +169,19 @@ if ($sourceHash -eq '0833E7990A009DA612A57BCDE8AEDEA8F6ADD7AC0D15D2BA2DAFCF536B9
             'className:cs(jR,2===s&&wR,3===s&&"hcc-native-carousel-page--3",4===s&&"hcc-native-carousel-page--4")'
         )
     )
+}
+if ($sourceHash -eq '54B5783CE5035EABF26A4145EFF533C35554082173D6649914EA6AD274A42A48') {
+    foreach ($replacement in $replacements) {
+        foreach ($rename in @(
+            @('push(Z_)', 'push(U_)'),
+            @('cs(xh,y&&yh', 'cs(Ch,y&&jh'),
+            @('cs(Ch,t&&jh)', 'cs(wh,t&&Nh)'),
+            @('cs(jR,2===s&&wR', 'cs(NR,2===s&&IR')
+        )) {
+            $replacement[0] = $replacement[0].Replace($rename[0], $rename[1])
+            $replacement[1] = $replacement[1].Replace($rename[0], $rename[1])
+        }
+    }
 }
 foreach ($replacement in $replacements) {
     $from = $replacement[0]

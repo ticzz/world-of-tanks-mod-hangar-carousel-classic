@@ -21,7 +21,7 @@ $bundleProfiles = @(
         Name = '2.4.1.0'
         PackagePath = Join-Path $GameRoot 'res\packages\gui-part1.pkg'
         EntryPath = 'gui/gameface/_dist/production/mono/hangar/vehicle_tooltip/bundle.js'
-        SupportedHashes = @('53726CCCEC189A582835F16381DA5A47529A899EFAE96A562350085CF3649AE9', '3431D4C5026652F6C47766334291CF58203396D506141863CEC035CBB42F98E6')
+        SupportedHashes = @('53726CCCEC189A582835F16381DA5A47529A899EFAE96A562350085CF3649AE9', '3431D4C5026652F6C47766334291CF58203396D506141863CEC035CBB42F98E6', 'F5F1322CD7FA9D453E1128D129D621B34ABD352EA8DC097F6A3579A8A3383350')
     },
     @{
         Name = '2.4.0.x'
@@ -37,7 +37,8 @@ $bundleProfiles = @(
 $cssPackagePath = Join-Path $GameRoot 'res\packages\gui-part2.pkg'
 $cssEntryPath = 'gui/gameface/_dist/production/mono/hangar/vehicle_tooltip/vehicle_tooltip.css'
 $supportedCssHashes = @(
-    'FED446477AD05AFC9556AC3FD92DF45573E8F9121466A562105BAAF695C61726'  # WoT 2.4.0.0
+    'FED446477AD05AFC9556AC3FD92DF45573E8F9121466A562105BAAF695C61726',  # WoT 2.4.0.0
+    '84230F79A4A13DB11F672CCAF3351734B25BEC03740650F61AEB2FDAB43A2381'   # WoT 2.4.2.1
 )
 
 Add-Type -AssemblyName System.IO.Compression

@@ -212,7 +212,8 @@ try {
     }
     if (-not $frontlineSource.Contains('for(let a=0;a<e.length;a+=h)t.push(e.slice(a,a+h))') -or
         -not ($frontlineSource.Contains('const n=t.at(-1);if(n)for(;n.length<h;)n.push(q_)') -or
-              $frontlineSource.Contains('const n=t.at(-1);if(n)for(;n.length<h;)n.push(Z_)'))) {
+              $frontlineSource.Contains('const n=t.at(-1);if(n)for(;n.length<h;)n.push(Z_)') -or
+              $frontlineSource.Contains('const n=t.at(-1);if(n)for(;n.length<h;)n.push(U_)'))) {
         throw 'Frontline carousel bundle does not chunk vehicles according to the configured row count.'
     }
     if (-not $frontlineSource.Contains('totalElements:1<h?x.length:b.length') -or
@@ -221,7 +222,8 @@ try {
         throw 'Frontline carousel bundle does not render three- and four-row carousels.'
     }
     if (-not ($frontlineSource.Contains('className:Sa(CR,2===s&&jR,3===s&&"hcc-native-carousel-page--3",4===s&&"hcc-native-carousel-page--4")') -or
-              $frontlineSource.Contains('className:cs(jR,2===s&&wR,3===s&&"hcc-native-carousel-page--3",4===s&&"hcc-native-carousel-page--4")'))) {
+              $frontlineSource.Contains('className:cs(jR,2===s&&wR,3===s&&"hcc-native-carousel-page--3",4===s&&"hcc-native-carousel-page--4")') -or
+              $frontlineSource.Contains('className:cs(NR,2===s&&IR,3===s&&"hcc-native-carousel-page--3",4===s&&"hcc-native-carousel-page--4")'))) {
         throw 'Frontline carousel page does not apply the three- and four-row heights to its layout container.'
     }
     if (-not $frontlineSource.Contains('hccSortJson:r.hccSortJson') -or

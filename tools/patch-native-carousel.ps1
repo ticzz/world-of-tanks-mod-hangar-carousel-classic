@@ -17,7 +17,8 @@ $profiles = @(
         SupportedHashes = @(
             '0F70F90D3ED8154F46BAE0C02D13497C8CC2134035205B2D9FD1DC5EF511DF47',
             'BC947B3D9EE261181F8903AFC297F34451F5A0328875F92DDA3F5C3FFDC044DC',
-            '81BA2BAF167F428204E161E6CC058D657D60CA048CBE687641C6910F4F286250'
+            '81BA2BAF167F428204E161E6CC058D657D60CA048CBE687641C6910F4F286250',
+            'C0B7F2581C60D1E0E0344ED9BE286B11259A6A9652340B793E86BD18CD0D7AF0'
         )
     },
     @{
@@ -216,7 +217,7 @@ else {
     )
 }
 
-if ($sourceHash -eq '81BA2BAF167F428204E161E6CC058D657D60CA048CBE687641C6910F4F286250') {
+if ($sourceHash -in @('81BA2BAF167F428204E161E6CC058D657D60CA048CBE687641C6910F4F286250', 'C0B7F2581C60D1E0E0344ED9BE286B11259A6A9652340B793E86BD18CD0D7AF0')) {
     # WoT 2.4.2.0 rebuilt this bundle: same patch points, other minified names
     $replacements = @(
         @(
@@ -284,6 +285,27 @@ if ($sourceHash -eq '81BA2BAF167F428204E161E6CC058D657D60CA048CBE687641C6910F4F2
             'className:Ps(zq,2===s&&Hq,3===s&&"hcc-native-carousel-page--3",4===s&&"hcc-native-carousel-page--4")'
         )
     )
+}
+if ($sourceHash -eq 'C0B7F2581C60D1E0E0344ED9BE286B11259A6A9652340B793E86BD18CD0D7AF0') {
+    $renames = @(
+        @('Lr(a,Br', 'Dr(a,Rr'),
+        @('Lr(nationIndex,Br', 'Dr(nationIndex,Rr'),
+        @('Sr(t,a,', 'Pr(t,a,'),
+        @('Pr(s,a)', 'Er(s,a)'),
+        @('Tr().model', 'Ar().model'),
+        @('Rb.carouselIcon__active', 'zb.carouselIcon__active'),
+        @('Ar.useMemo', 'Br.useMemo'),
+        @('push(Tx)', 'push(Rx)'),
+        @('Ps(ly,x&&cy)', 'Ps(uy,x&&my)'),
+        @('Ps(dy,t&&uy', 'Ps(py,t&&_y'),
+        @('Ps(zq,2===s&&Hq', 'Ps(Hq,2===s&&qq')
+    )
+    foreach ($replacement in $replacements) {
+        foreach ($rename in $renames) {
+            $replacement[0] = $replacement[0].Replace($rename[0], $rename[1])
+            $replacement[1] = $replacement[1].Replace($rename[0], $rename[1])
+        }
+    }
 }
 foreach ($replacement in $replacements) {
     $from = $replacement[0]

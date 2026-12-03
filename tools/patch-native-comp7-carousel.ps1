@@ -17,7 +17,8 @@ $profiles = @(
         SupportedHashes = @(
             '20BF8862B0B5DFDEB79CCFF666725FF76F731E855F0A4D2BFD9C28A19759B172',
             '0CF0AD68AB8A463E6CEF566132090760CC4EF4FD35038AA3982611FFAD67A34C',
-            'AF40DF4FB93BF1FDA1E44EA981DDC0B02AD27504103699A110F3EBE608B2C7AC'
+            'AF40DF4FB93BF1FDA1E44EA981DDC0B02AD27504103699A110F3EBE608B2C7AC',
+            '83C64E8441CAF38D3AA28F85E1AAF9F7C6145656BF27EB334755BEC1566A176B'
         )
     },
     @{
@@ -147,7 +148,7 @@ else {
     )
 }
 
-if ($sourceHash -eq 'AF40DF4FB93BF1FDA1E44EA981DDC0B02AD27504103699A110F3EBE608B2C7AC') {
+if ($sourceHash -in @('AF40DF4FB93BF1FDA1E44EA981DDC0B02AD27504103699A110F3EBE608B2C7AC', '83C64E8441CAF38D3AA28F85E1AAF9F7C6145656BF27EB334755BEC1566A176B')) {
     # WoT 2.4.2.0 rebuilt this bundle: same patch points, other minified names
     $replacements = @(
         @(
@@ -183,6 +184,18 @@ if ($sourceHash -eq 'AF40DF4FB93BF1FDA1E44EA981DDC0B02AD27504103699A110F3EBE608B
             'className:en(M$,2===s&&T$,3===s&&"hcc-native-carousel-page--3",4===s&&"hcc-native-carousel-page--4")'
         )
     )
+}
+if ($sourceHash -eq '83C64E8441CAF38D3AA28F85E1AAF9F7C6145656BF27EB334755BEC1566A176B') {
+    foreach ($replacement in $replacements) {
+        foreach ($rename in @(
+            @('en(jv,x&&Nv)', 'en(kv,x&&Sv)'),
+            @('en(kv,t&&Sv', 'en(Pv,t&&Ev'),
+            @('en(M$,2===s&&T$', 'en(L$,2===s&&D$')
+        )) {
+            $replacement[0] = $replacement[0].Replace($rename[0], $rename[1])
+            $replacement[1] = $replacement[1].Replace($rename[0], $rename[1])
+        }
+    }
 }
 foreach ($replacement in $replacements) {
     $from = $replacement[0]
