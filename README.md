@@ -1,3 +1,7 @@
+# Discontinued, Aslain builded a more extended version which u can find in his ModPack. It´s called "carousel extended"!
+
+#
+
 # Hangar Carousel Classic (World of Tanks Mod)
 
 Classic-style hangar carousel for World of Tanks 2.x with native Gameface integration, advanced sorting, and card stats overlays.
