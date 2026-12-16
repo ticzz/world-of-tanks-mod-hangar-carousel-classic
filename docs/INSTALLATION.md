@@ -45,7 +45,9 @@ The Full Package is a ZIP archive. It already contains HCC and OpenWG GameFace i
 
 **Important:** Do not extract the ZIP into an extra folder inside `mods`, and do not copy the ZIP archive itself into that folder. The archive's `mods\...` paths must be extracted into the WoT root directory.
 
-The Full Package does not include Aslain's Mod Menu or ModsSettingsBridge. Obtain those separately if you need them.
+- Aslain's Mod Menu and ModsSettingsBridge are optional and are not included in the full package. If you want to use the in-game settings menu, install them separately via [Aslain's WoT ModPack](https://aslain.com/index.php?/topic/13-download-%E2%98%85-world-of-tanks-%E2%98%85-modpack/).
+
+# NOTE: You can also install the Hangar Carousel Classic (including Gameface) by selecting the mod in Aslain´s ModPack Installer, so you are always informed and using the latest version!
 
 ## Option B: HCC WOTMOD only
 
@@ -55,7 +57,7 @@ Use this option if a compatible version of OpenWG GameFace is already installed.
 2. Download `mod_hangar_carousel_classic_1.0.31.wotmod` from the [1.0.31 release](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/tag/v1.0.31).
 3. Open the `mods\<client-version>\` folder for your client inside the WoT installation directory.
 4. Copy the HCC `.wotmod` file into that folder.
-5. Make sure a compatible `net.openwg.gameface_*.wotmod` file is also installed there. WoT 2.4.2.1 requires GameFace 1.2.2 or newer. Download GameFace from the OpenWG releases and confirm that the version supports your WoT client.
+5. Make sure a compatible `net.openwg.gameface_*.wotmod` file is also installed there. WoT 2.4.2.1 requires GameFace 1.2.2 or newer. Download latest [GameFace](https://gitlab.com/openwg/wot.gameface/-/releases) from OpenWG releases and also place it in the `mods\2.4.2.1\` folder.
 6. Launch the game and check the native carousel filter panel.
 
 Example:
@@ -65,6 +67,12 @@ World_of_Tanks_EU\mods\2.4.2.1\
 ├─ mod_hangar_carousel_classic_1.0.31.wotmod
 └─ net.openwg\
    └─ net.openwg.gameface_1.2.2.wotmod
+```
+or
+```text
+World_of_Tanks_EU\mods\2.4.2.1\
+├─ mod_hangar_carousel_classic_1.0.31.wotmod
+└─ net.openwg.gameface_1.2.2.wotmod
 ```
 
 Do not keep an older HCC version alongside the new one. Before updating, remove old `mod_hangar_carousel_classic*.wotmod` files from the version folder to prevent multiple versions from loading at the same time.
