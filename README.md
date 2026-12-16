@@ -23,21 +23,23 @@ Classic-style hangar carousel for World of Tanks 2.x with native Gameface integr
 
 ## How to Install (using .wotmod only)
 
-- See the complete [installation guide](docs/INSTALLATION.md).
+- For a more detailed installation guide see [installation guide](docs/INSTALLATION.md).
+
 - Download the [latest version](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/latest). Remove older HCC WOTMOD from your mods folder before installing the new one.
 - Copy the `.wotmod` file into your World of Tanks client's mods directory. 
 For instance, you might place it in a path like `G:/Games/World_of_Tanks_EU/mods/2.4.2.1/`.
 - The standalone WOTMOD requires `net.openwg.gameface_1.2.2.wotmod` or newer in the same client mods folder. The full package already includes GameFace 1.2.2.
 - Launch the game. Use the native carousel filter popover to toggle vehicle filters. 
 - Please be aware that net.openwg.gameface is essential for injecting the carousel's user interface. Mod Menu is optional and is solely used for accessing the in-game settings menu.
+
 - Aslain's Mod Menu and ModsSettingsBridge are optional and are not included in the full package. If you want to use the in-game settings menu, install them separately via [Aslain's WoT ModPack](https://aslain.com/index.php?/topic/13-download-%E2%98%85-world-of-tanks-%E2%98%85-modpack/).
+
+NOTE: You can also install the Hangar Carousel Classic (including Gameface) by selecting the mod in Aslain´s ModPack Installer, so you are always informed and using the latest version!
 
 ## Full Package Installation
 
 - If you choose the full zip package, [it](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/latest) includes the carousel mod and GameFace 1.2.2 inside the `mods/2.4.2.1/` folder. Extract it directly into the World of Tanks installation directory, i.e. `G:/Games/World_of_Tanks_EU`.
 - Aslain's Mod Menu and ModsSettingsBridge are intentionally omitted; get or update them separately via [Aslain's WoT ModPack](https://aslain.com/index.php?/topic/13-download-%E2%98%85-world-of-tanks-%E2%98%85-modpack/).
-
-NOTE: You can also install the Hangar Carousel Classic (including Gameface) by selecting the mod in Aslain´s ModPack Installer, so you are always informed and using the latest version!
 
 ## Build Locally
 
