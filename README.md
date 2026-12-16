@@ -1,4 +1,4 @@
-# Discontinued, ´cause Aslain recreated a more extended version which u can find in his ModPack. It´s called "carousel extended"!
+# Discontinued, since Aslain recreated a more extended version for the carousel which u can find in his ModPack. It´s called "carousel extended"!
 
 #
 
