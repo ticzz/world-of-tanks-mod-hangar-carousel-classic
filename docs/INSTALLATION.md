@@ -8,15 +8,15 @@ This guide explains how to install **Hangar Carousel Classic (HCC) 1.0.31** for 
 - **OpenWG GameFace** is required for the HCC interface. For WoT 2.4.2.1, the Full Package must include GameFace 1.2.2 or newer. For a standalone installation, install a compatible version separately.
 - Aslain's Mod Menu and ModsSettingsBridge are **optional**. They are only needed for the additional settings dialog, not for HCC filters in the native carousel filter panel.
 
-Download the files from the [latest release](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/latest). Browse all versions on [GitHub Releases](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases).
+Download the files from the [latest releases](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/latest). Browse all versions on [GitHub Releases](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases).
 
 ### Quick installation Guide
 
-1. Download `hangar_carousel_classic_1.0.31_full.zip` from the [HCC 1.0.31 release](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/tag/v1.0.31).
+1. Download `hangar_carousel_classic_1.0.xx_full.zip` from the [latest releases](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/latest).
 2. Exit World of Tanks and extract the ZIP contents into the WoT installation folder that contains `WorldOfTanks.exe`.
 3. Start the game and open the native vehicle carousel filter panel in the hangar.
 
-The Full Package includes HCC and OpenWG GameFace. Release 1.0.31 targets WoT 2.4.2.1; make sure the package matches your client version. For detailed steps, standalone installation, troubleshooting, and update or uninstall instructions, see the sections below.
+The Full Package includes HCC and OpenWG GameFace. Release 1.0.31 targets WoT 2.4.2.1; make sure the package matches your client version. For detailed step by step guide, standalone installation, troubleshooting, and update or uninstall instructions, see the sections below.
 
  
 ## Full detailed installation Guide
