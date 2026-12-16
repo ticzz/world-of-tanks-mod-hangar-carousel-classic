@@ -1,132 +1,132 @@
-# Hangar Carousel Classic – Technische Details
+# Hangar Carousel Classic – Technical Details
 
-Dieses Dokument beschreibt Aufbau, Funktionen, Konfiguration und Paketierung von **Hangar Carousel Classic (HCC) 1.0.31**. Es ergänzt die [Installationsanleitung](./INSTALLATION.md) und bezieht sich auf den im Repository vorhandenen Quellcode und die Release-Metadaten. Für Release 1.0.31 ist der dokumentierte Build-Zielclient World of Tanks 2.4.2.1.
+This document describes the architecture, features, configuration, and packaging of **Hangar Carousel Classic (HCC) 1.0.31**. It complements the [installation guide](./INSTALLATION.md) and reflects the source code and release metadata in this repository. The documented target client for release 1.0.31 is World of Tanks 2.4.2.1.
 
-## Überblick
+## Overview
 
-HCC stellt eine klassische, erweiterte Bedienung des nativen WoT-Fahrzeug-Carousels bereit. Es ist keine eigenständige Hangar-Oberfläche: Python-Modcode, GameFace-JavaScript/CSS und gezielte Anpassungen an nativen GameFace-Ressourcen arbeiten zusammen, während der Client sein Carousel und seine Fahrzeugdaten weiter bereitstellt.
+HCC provides an enhanced classic-style experience for the native WoT vehicle carousel. It is not a separate hangar interface: Python mod code, GameFace JavaScript/CSS, and targeted changes to native GameFace resources work together while the client continues to provide the carousel and vehicle data.
 
-HCC verwendet die Mod-ID `hangar.carousel.classic` (Metadaten-ID); der Python-Mod und seine Einstellungsintegration identifizieren sich intern zusätzlich als `mod_hangar_carousel_classic` beziehungsweise `mod_hangar.carousel.classic`.
+HCC uses `hangar.carousel.classic` as its metadata mod ID. The Python mod and its settings integration also use the internal identifiers `mod_hangar_carousel_classic` and `mod_hangar.carousel.classic`.
 
-## Komponenten und Laufzeit
+## Components and runtime
 
-- **Python-Mod:** `res/scripts/client/gui/mods/mod_hangar_carousel_classic.py` wird für den WoT-Client als Python-2.7-Bytecode (`.pyc`) in das WOTMOD-Paket aufgenommen. Die Mod verwaltet Konfiguration, Laufzeitzustand, Fahrzeugfilter, Sortierdaten, Statistiken und Client-Integrationen.
-- **GameFace-Oberfläche:** `res/gui/gameface/mods/hcc/hangar_carousel_classic/` enthält JavaScript und CSS für Filter-, Sortier- und Zeilensteuerung sowie die Fahrzeugkarten-/Tooltip-Anzeige.
-- **Native Carousel- und Tooltip-Patches:** Der Build-Prozess nimmt gezielte Anpassungen an den passenden nativen GameFace-Bundles und Styles vor. Dadurch werden HCC-Daten und -Steuerelemente in den bestehenden Client-Ablauf integriert; die HCC-Oberfläche wird nicht als separates Carousel neben dem nativen Carousel angelegt.
-- **OpenWG GameFace:** Diese externe Laufzeitabhängigkeit ist für das Einfügen beziehungsweise Laden der GameFace-Oberfläche erforderlich. Sie ist im Full Package enthalten, aber kein Bestandteil der reinen HCC-WOTMOD-Datei.
+- **Python mod:** `res/scripts/client/gui/mods/mod_hangar_carousel_classic.py` is compiled to Python 2.7 bytecode (`.pyc`) for the WoT client and included in the WOTMOD package. It manages configuration, runtime state, vehicle filters, sorting data, statistics, and client integrations.
+- **GameFace interface:** `res/gui/gameface/mods/hcc/hangar_carousel_classic/` contains the JavaScript and CSS for filter, sorting, and row controls, as well as vehicle card and tooltip displays.
+- **Native carousel and tooltip patches:** The build process makes targeted changes to the appropriate native GameFace bundles and styles. This integrates HCC data and controls into the existing client flow; HCC does not create a separate carousel beside the native one.
+- **OpenWG GameFace:** This external runtime dependency is required to inject or load the GameFace interface. It is included in the Full Package but not in the standalone HCC WOTMOD file.
 
-Der Paketvalidator prüft unter anderem die erwarteten Paketdateien, die Python-2.7-Bytecode-Kennung, native Carousel-Bundles, Tooltip-Ressourcen und ausgewählte GameFace-Kompatibilitätsbedingungen.
+Among other checks, the package validator verifies required package files, the Python 2.7 bytecode magic, native carousel bundles, tooltip resources, and selected GameFace compatibility requirements.
 
-## Funktionen
+## Features
 
-### Filter
+### Filters
 
-Die HCC-Filter erscheinen im nativen Carousel-Filterfenster. Die HCC-spezifischen Filter sind:
+HCC filters appear in the native carousel filter panel. HCC-specific filters include:
 
-| Filter | Bedeutung |
+| Filter | Description |
 | --- | --- |
-| More credits | Premiumfahrzeuge, die mehr Credits verdienen und keine Sonder- oder ausschließlich für Epic Battles vorgesehenen Fahrzeuge sind |
-| Field modifications incomplete | Fahrzeuge ab Stufe VI, deren Feldmodifikationen noch nicht abgeschlossen sind |
-| Non-elite tanks | Fahrzeuge ohne Elite-Status |
-| Broken / crew incomplete | Fahrzeuge, die beschädigt sind, eine unvollständige Besatzung oder keine vollständige Munitionsladung haben |
-| Marks incomplete | Fahrzeuge ab Stufe V mit weniger als drei Gun Marks |
-| Crew not fully trained | Fahrzeuge, deren aktuell zugewiesene Besatzung laut Clientstatus nicht vollständig für das Fahrzeug trainiert ist |
+| More credits | Premium vehicles that earn more credits and are not special or Epic Battles-only vehicles |
+| Field modifications incomplete | Tier VI and higher vehicles whose field modifications are not complete |
+| Non-elite tanks | Vehicles that do not have elite status |
+| Broken / crew incomplete | Vehicles that are broken, have an incomplete crew, or do not have a full ammunition load |
+| Marks incomplete | Tier V and higher vehicles with fewer than three Marks of Excellence |
+| Crew not fully trained | Vehicles whose currently assigned crew is not fully trained for the vehicle according to the client state |
 
-Die üblichen WoT-Filter wie Premium, Elite, Miete/temporär, täglicher Bonus und Battle-Pass-Punkte bleiben Clientfunktionen. HCC ersetzt sie nicht. Mehrere aktive HCC-Filter werden mit **UND** verknüpft: Ein Fahrzeug muss jeden aktiven HCC-Filter erfüllen. „All vehicles“ hebt die aktive HCC-Filterauswahl auf; die normalen Clientfilter bleiben davon unabhängig.
+Standard WoT filters such as premium, elite, rented/temporary, daily bonus, and Battle Pass points remain client features; HCC does not replace them. Multiple active HCC filters are combined using **AND** logic: a vehicle must match every active HCC filter. “All vehicles” clears the active HCC filter selection; normal client filters are unaffected.
 
-Filterzustand und Filterauswahl werden im Laufzeitzustand gespeichert. Filteränderungen aktualisieren die Fahrzeugliste direkt und synchronisieren sich mit der optionalen ModsSettingsAPI-Integration, wenn diese verfügbar ist.
+Filter state and selection are saved in runtime state. Filter changes immediately refresh the vehicle list and are synchronized with the optional ModsSettingsAPI integration when it is available.
 
-### Sortierung
+### Sorting
 
-HCC unterstützt eine Sortierhierarchie: Das erste Kriterium ist der Hauptschlüssel, weitere Kriterien dienen als Tie-Breaker. Ein vorangestelltes `-` kehrt die Sortierrichtung des jeweiligen Kriteriums um, zum Beispiel `-averageDamage`.
+HCC supports hierarchical sorting: the first criterion is the primary key, and subsequent criteria break ties. Prefix a criterion with `-` to reverse its sort order, for example `-averageDamage`.
 
-Die mitgelieferte Standardkonfiguration stellt unter anderem folgende Kriterien bereit:
+The shipped default configuration offers criteria including:
 
-- Nation, Fahrzeugtyp und Stufe
-- maximale Gefechtsstufe und Premiumstatus
-- Gefechte, Siegesrate, Meisterabzeichen und durchschnittlicher Schaden
-- Gun Marks und Battle-Pass-Punkte
+- nation, vehicle type, and tier
+- maximum battle tier and premium status
+- battles, win rate, Mastery Badge, and average damage
+- Marks of Excellence and Battle Pass points
 
-Der Python-Code enthält außerdem Unterstützung für Alpha-Schaden und „zuletzt gespielt“. Welche Kriterien in der Oberfläche angeboten werden, richtet sich nach `sorting.available_criteria` in der Konfiguration.
+The Python code also supports alpha damage and “last played.” The criteria available in the interface are determined by `sorting.available_criteria` in the configuration.
 
-Für Nationen und Fahrzeugtypen kann eine eigene Prioritätenfolge angegeben werden. Die ausdrücklich gelisteten Einträge werden zuerst in dieser Reihenfolge sortiert; nicht gelistete Einträge folgen der jeweiligen WoT-Standardreihenfolge. Ohne eigene Reihenfolge verwendet HCC die Standardordnung des Clients.
+Custom priority orders can be specified for nations and vehicle types. Listed entries are sorted first in the specified order; unlisted entries follow the corresponding WoT default order. If no custom order is set, HCC uses the client's default order.
 
-Die Sortier-Schaltflächen im HCC-Panel wählen eine einzelne Regel. Mehrere Regeln als Hierarchie werden im optionalen Einstellungsdialog konfiguriert.
+The sorting buttons in the HCC panel select one rule at a time. Multiple rules can be configured as a hierarchy in the optional settings dialog.
 
-### Carousel-Zeilen
+### Carousel rows
 
-Manuell sind ein bis vier Zeilen auswählbar. Im Automatikmodus wird die Anzahl anhand der nach Filtern verbleibenden Fahrzeuge bestimmt:
+You can select one to four rows manually. In automatic mode, the row count is based on the number of vehicles remaining after filtering:
 
-| Angezeigte Fahrzeuge | Zeilen |
+| Vehicles shown | Rows |
 | ---: | ---: |
-| bis 8 | 1 |
-| 9 bis 16 | 2 |
-| 17 bis 24 | 3 |
-| mehr als 24 | 4 |
+| Up to 8 | 1 |
+| 9 to 16 | 2 |
+| 17 to 24 | 3 |
+| More than 24 | 4 |
 
-Die Automatik verwendet die endgültige Fahrzeugliste nach der Filterung. Der Client muss dafür nicht neu gestartet werden.
+Automatic mode uses the final vehicle list after filtering. No client restart is required.
 
-Die Release-Paketierung enthält Anpassungen für das Standard-Hangar-Carousel, Comp 7, Frontline und das Fahrzeug-Tooltip. Laut Projektbeschreibung werden HCC-Filterung und -Sortierung explizit auch für die Frontline-Fahrzeugliste unterstützt; die Comp-7-Anpassungen erweitern die Carousel-Zeilenunterstützung. Die Unterstützung einzelner Spielmodi kann sich mit dem Client ändern; maßgeblich sind die Release-Kompatibilität und die Validierung des jeweiligen Pakets.
+The release package includes changes for the standard hangar carousel, Comp 7, Frontline, and the vehicle tooltip. The project description explicitly states that HCC filtering and sorting are supported for the Frontline vehicle list; the Comp 7 changes extend carousel row support. Support for individual game modes may change with the client. Use a release that matches your client and rely on validation of that package.
 
-### Fahrzeugkarten und Tooltips
+### Vehicle cards and tooltips
 
-Die Fahrzeugkarten können diese Statistiken anzeigen:
+Vehicle cards can display these statistics:
 
-- Gefechte
-- Siegesrate
-- durchschnittlicher Schaden
-- Alpha-Schaden
-- Meisterabzeichen
-- Gun Marks
+- battles
+- win rate
+- average damage
+- alpha damage
+- Mastery Badge
+- Marks of Excellence
 
-Die Statistik-Anzeige kann global ein- und ausgeschaltet werden. Eine Mindestgefechtszahl begrenzt, für welche Fahrzeuge eine Statistik-Overlay angezeigt wird; die Felder sind auswählbar. Die Tooltip-Erweiterung wird in das native Fahrzeug-Tooltip eingebunden.
+Statistics can be enabled or disabled globally. A minimum battle count controls which vehicles receive a statistics overlay, and the displayed fields can be selected. The tooltip extension is integrated into the native vehicle tooltip.
 
-### Aktionskarten
+### Action cards
 
-Optional kann HCC die nativen Aktionskarten für „Fahrzeug kaufen“, „Stellplatz kaufen“ und „Fahrzeug wiederherstellen“ ausblenden. Die Optionen beeinflussen nur die Sichtbarkeit dieser Zellen.
+HCC can optionally hide the native action cards for buying a vehicle, buying a garage slot, and restoring a vehicle. These options only affect the visibility of those cells.
 
-## Einstellungen und gespeicherte Daten
+## Settings and saved data
 
-### Optionaler Einstellungsdialog
+### Optional settings dialog
 
-Wenn eine unterstützte ModsSettingsAPI-Integration verfügbar ist, registriert HCC einen zusätzlichen Einstellungsbereich. Darüber lassen sich unter anderem Mod-Aktivierung, Filter, Sortierung, Prioritätsreihenfolgen, Kartenstatistiken, Aktionskarten und Carousel-Zeilen konfigurieren. HCC sucht die API über die vom Mod-Ökosystem bereitgestellten Module und versucht die Registrierung zeitversetzt erneut, falls sie beim ersten Aufruf noch nicht verfügbar ist.
+When a supported ModsSettingsAPI integration is available, HCC registers an additional settings section. It can configure options including mod activation, filters, sorting, priority orders, card statistics, action cards, and carousel rows. HCC looks for the API through modules provided by the mod ecosystem and retries registration after a delay if the API is not yet available.
 
-Ohne diese API fehlt lediglich der separate Einstellungsdialog. Das native HCC-Filterpanel bleibt verwendbar, und die Grundeinstellungen liegen weiterhin in der HCC-Konfiguration.
+Without this API, only the separate settings dialog is unavailable. The native HCC filter panel remains usable, and basic settings are still stored in the HCC configuration.
 
-### Konfigurationsdateien
+### Configuration files
 
-Unter Windows werden die Dateien standardmäßig unter folgendem Pfad abgelegt:
+On Windows, files are stored by default under:
 
 ```text
 %APPDATA%\Wargaming.net\WorldOfTanks\mods\mod_hangar_carousel_classic\
 ```
 
-- `config.json`: dauerhafte Mod-Einstellungen, darunter Aktivierung, Filteroptionen, Kartenstatistiken, Sortierhierarchie und Aktionskarten.
-- `runtime.json`: Laufzeitzustand, unter anderem aktive Filter, Zeilenmodus/-anzahl und Daten für „zuletzt gespielt“.
+- `config.json`: persistent mod settings, including activation, filter options, card statistics, sorting hierarchy, and action cards.
+- `runtime.json`: runtime state, including active filters, row mode/count, and “last played” data.
 
-Der Mod liest bei Bedarf ältere Konfigurationsdateien aus `mods\configs\hangar_carousel_classic\` ein und schreibt zukünftige Änderungen in den aktuellen Preferences-Pfad. Konfigurationen werden mit den vorhandenen Vorgabewerten zusammengeführt; ältere Sortierformate werden migriert.
+If needed, the mod reads older configuration files from `mods\configs\hangar_carousel_classic\` and writes future changes to the current preferences path. Configurations are merged with the available defaults, and older sorting formats are migrated.
 
-`config/default.json` im Quellprojekt ist die Vorlage für eine neue Installation, nicht der Ort, an dem die laufende Installation ihre Einstellungen speichert. Manuelle Änderungen an der Laufzeitkonfiguration sollten bei beendetem Spiel erfolgen; vor Änderungen empfiehlt sich eine Sicherung.
+`config/default.json` in the source project is the template for a new installation; it is not where a running installation stores its settings. Make manual changes to the runtime configuration only while the game is closed, and back up the files first.
 
-## Paketformat und Installationsvarianten
+## Package format and installation options
 
-- **Standalone WOTMOD:** enthält HCC und seine Mod-Ressourcen, aber nicht OpenWG GameFace. GameFace muss separat und passend zum WoT-Client installiert werden.
-- **Full Package ZIP:** enthält HCC-WOTMOD und OpenWG GameFace in einer entpackbaren `mods\<Clientversion>\`-Struktur. Es enthält weder Aslain's Mod Menu noch ModsSettingsBridge.
+- **Standalone WOTMOD:** contains HCC and its mod resources, but not OpenWG GameFace. Install GameFace separately and use a version compatible with the WoT client.
+- **Full Package ZIP:** contains the HCC WOTMOD and OpenWG GameFace in an extractable `mods\<client-version>\` structure. It does not include Aslain's Mod Menu or ModsSettingsBridge.
 
-Der Installer `tools/install.ps1` ermittelt die Clientversion anhand von `version.xml`, installiert die angegebene WOTMOD-Datei in den dazugehörigen Mods-Ordner und behandelt eine vorhandene HCC-Konfiguration vorsichtig. Es installiert GameFace nicht. Der Full-Package-Build kopiert GameFace in den Unterordner `net.openwg` innerhalb des Client-Modsordners.
+The `tools/install.ps1` installer reads the client version from `version.xml`, installs the specified WOTMOD in the matching mods folder, and handles an existing HCC configuration conservatively. It does not install GameFace. The Full Package build places GameFace in the `net.openwg` subfolder inside the client mods folder.
 
-## Lokaler Build und Validierung
+## Local build and validation
 
-Der Build wird über `tools/build.ps1` ausgeführt. Er benötigt einen passenden WoT-Client mit den nativen Ressourcenpaketen, den der Patchprozess als Grundlage verwendet, sowie Python 2.7 für die Mod-Kompilierung und Paketierung. Der Build:
+Run the build with `tools/build.ps1`. It requires a suitable WoT client with the native resource packages used as the basis for patching, as well as Python 2.7 for compiling and packaging the mod. The build:
 
-1. liest die Releaseversion aus `meta.xml`,
-2. ermittelt die nativen Carousel-, Modus- und Tooltip-Bundles des Zielclients,
-3. kompiliert das Python-Modul mit Python 2.7,
-4. erstellt versionierte und unversionierte WOTMOD-Pakete,
-5. prüft die Paketinhalte mit `tools/validate.ps1`,
-6. erzeugt das Full Package, sofern eine passende GameFace-Abhängigkeit vorhanden ist.
+1. reads the release version from `meta.xml`,
+2. locates the target client's native carousel, game-mode, and tooltip bundles,
+3. compiles the Python mod with Python 2.7,
+4. creates versioned and unversioned WOTMOD packages,
+5. validates package contents with `tools/validate.ps1`,
+6. creates the Full Package if a compatible GameFace dependency is available.
 
-Beispiel für einen lokalen Build und die explizite Installation des erzeugten WOTMOD-Pakets:
+Example local build, validation, and explicit installation of the generated WOTMOD package:
 
 ```powershell
 .\tools\build.ps1
@@ -136,22 +136,22 @@ Beispiel für einen lokalen Build und die explizite Installation des erzeugten W
   -PackagePath ".\dist\mod_hangar_carousel_classic_1.0.31.wotmod"
 ```
 
-Alternativ kann der Build mit `-Install` direkt nach erfolgreicher Erstellung installieren. Die Build-Patcher bearbeiten Client-Ressourcen im erzeugten Paket; sie sind nicht als allgemeines Werkzeug für beliebige WoT-Clientversionen zu verstehen. Verwende ein Release, dessen Zielversion zu deinem Client passt.
+Alternatively, pass `-Install` to install directly after a successful build. The build patchers modify client resources in the generated package; they are not general-purpose tools for arbitrary WoT client versions. Use a release that targets your client version.
 
-## Diagnose und Grenzen
+## Diagnostics and limitations
 
-- HCC protokolliert unter dem Logger-Namen `HangarCarouselClassic`; Meldungen sind außerdem mit `[mod_hangar_carousel_classic]` markiert. Bei Problemen zuerst nach diesen Kennungen und `net.openwg.gameface` in den Clientlogs suchen.
-- Ist GameFace nicht verfügbar, kann die Python-Mod die Oberfläche nicht injizieren. Prüfe dann zuerst die Installation und Version der Abhängigkeit.
-- Native GameFace-Bundles ändern sich mit WoT-Updates. Ein Paket für einen bestimmten Client ist daher nicht automatisch mit späteren Releases kompatibel. Nutze eine passende HCC-Version statt Paketdateien eines älteren Releases in einen neueren Client zu kopieren.
-- Diese Dokumentation beschreibt das Verhalten des Quellstands und ersetzt keinen Test in einem laufenden Client. Sichtbarkeit und Bedienbarkeit im Hangar hängen zusätzlich von Clientversion, Spielmodus und installierten Abhängigkeiten ab.
+- HCC logs under the logger name `HangarCarouselClassic`; messages are also prefixed with `[mod_hangar_carousel_classic]`. When troubleshooting, search the client logs for these identifiers and `net.openwg.gameface`.
+- If GameFace is unavailable, the Python mod cannot inject the interface. Check the dependency installation and version first.
+- Native GameFace bundles change with WoT updates. A package for one client version is not automatically compatible with later releases. Use a matching HCC release rather than copying package files from an older release into a newer client.
+- This document describes the behavior of the source currently in the repository; it does not replace testing in a running client. Visibility and operation in the hangar also depend on the client version, game mode, and installed dependencies.
 
-## Relevante Projektdateien
+## Relevant project files
 
-- Python-Mod: [`res/scripts/client/gui/mods/mod_hangar_carousel_classic.py`](../res/scripts/client/gui/mods/mod_hangar_carousel_classic.py)
-- GameFace-Oberfläche: [`res/gui/gameface/mods/hcc/hangar_carousel_classic/`](../res/gui/gameface/mods/hcc/hangar_carousel_classic/)
-- Standardkonfiguration: [`config/default.json`](../config/default.json)
-- Paketmetadaten: [`meta.xml`](../meta.xml)
+- Python mod: [`res/scripts/client/gui/mods/mod_hangar_carousel_classic.py`](../res/scripts/client/gui/mods/mod_hangar_carousel_classic.py)
+- GameFace interface: [`res/gui/gameface/mods/hcc/hangar_carousel_classic/`](../res/gui/gameface/mods/hcc/hangar_carousel_classic/)
+- Default configuration: [`config/default.json`](../config/default.json)
+- Package metadata: [`meta.xml`](../meta.xml)
 - Build: [`tools/build.ps1`](../tools/build.ps1)
-- Paketprüfung: [`tools/validate.ps1`](../tools/validate.ps1)
+- Package validation: [`tools/validate.ps1`](../tools/validate.ps1)
 - Installer: [`tools/install.ps1`](../tools/install.ps1)
-- Release-Änderungen: [`RELEASE_NOTES_1.0.31.md`](./RELEASE_NOTES_1.0.31.md)
+- Release changes: [`RELEASE_NOTES_1.0.31.md`](./RELEASE_NOTES_1.0.31.md)
