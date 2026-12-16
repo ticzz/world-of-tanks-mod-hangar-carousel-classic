@@ -23,7 +23,7 @@ Classic-style hangar carousel for World of Tanks 2.x with native Gameface integr
 
 ## How to Install (using .wotmod only)
 
-- For a more detailed installation guide see [installation guide](docs/INSTALLATION.md).
+- For more detailed instructions see [installation guide](docs/INSTALLATION.md).
 
 - Download the [latest version](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/latest). Remove older HCC WOTMOD from your mods folder before installing the new one.
 - Copy the `.wotmod` file into your World of Tanks client's mods directory. 
