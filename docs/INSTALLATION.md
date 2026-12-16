@@ -18,8 +18,8 @@ Download the files from the [HCC 1.0.31 release](https://github.com/ticzz/world-
 
 The Full Package includes HCC and OpenWG GameFace. Release 1.0.31 targets WoT 2.4.2.1; make sure the package matches your client version. For detailed steps, standalone installation, troubleshooting, and update or uninstall instructions, see the sections below.
 
-### 
-## Full detailed installation Guide
+ 
+### Full detailed installation Guide
 
 ## Option A: Full Package (recommended)
 
