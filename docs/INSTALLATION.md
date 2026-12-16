@@ -2,7 +2,7 @@
 
 This guide explains how to install **Hangar Carousel Classic (HCC) 1.0.31** for World of Tanks. If you are unsure which option to choose, use the **Full Package**.
 
-## Requirements
+### Requirements
 
 - A World of Tanks client version supported by the HCC package you downloaded. **Release 1.0.31 targets WoT 2.4.2.1.** A package built for another client version is not automatically compatible.
 - **OpenWG GameFace** is required for the HCC interface. For WoT 2.4.2.1, the Full Package must include GameFace 1.2.2 or newer. For a standalone installation, install a compatible version separately.
@@ -10,7 +10,7 @@ This guide explains how to install **Hangar Carousel Classic (HCC) 1.0.31** for 
 
 Download the files from the [HCC 1.0.31 release](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/tag/v1.0.31). Browse all versions on [GitHub Releases](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases).
 
-## Quick installation Guide
+### Quick installation Guide
 
 1. Download `hangar_carousel_classic_1.0.31_full.zip` from the [HCC 1.0.31 release](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/tag/v1.0.31).
 2. Exit World of Tanks and extract the ZIP contents into the WoT installation folder that contains `WorldOfTanks.exe`.
@@ -19,9 +19,9 @@ Download the files from the [HCC 1.0.31 release](https://github.com/ticzz/world-
 The Full Package includes HCC and OpenWG GameFace. Release 1.0.31 targets WoT 2.4.2.1; make sure the package matches your client version. For detailed steps, standalone installation, troubleshooting, and update or uninstall instructions, see the sections below.
 
  
-### Full detailed installation Guide
+## Full detailed installation Guide
 
-## Option A: Full Package (recommended)
+### Option A: Full Package (recommended)
 
 The Full Package is a ZIP archive. It already contains HCC and OpenWG GameFace in the directory structure expected by the package.
 
@@ -47,9 +47,9 @@ The Full Package is a ZIP archive. It already contains HCC and OpenWG GameFace i
 
 - Aslain's Mod Menu and ModsSettingsBridge are optional and are not included in the full package. If you want to use the in-game settings menu, install them separately via [Aslain's WoT ModPack](https://aslain.com/index.php?/topic/13-download-%E2%98%85-world-of-tanks-%E2%98%85-modpack/).
 
-# NOTE: You can also install the Hangar Carousel Classic (including Gameface) by selecting the mod in Aslain´s ModPack Installer, so you are always informed and using the latest version!
+NOTE: You can also install the Hangar Carousel Classic (including Gameface) by selecting the mod in Aslain´s ModPack Installer, so you are always informed and using the latest version!
 
-## Option B: HCC WOTMOD only
+### Option B: HCC WOTMOD only
 
 Use this option if a compatible version of OpenWG GameFace is already installed.
 
@@ -77,7 +77,7 @@ World_of_Tanks_EU\mods\2.4.2.1\
 
 Do not keep an older HCC version alongside the new one. Before updating, remove old `mod_hangar_carousel_classic*.wotmod` files from the version folder to prevent multiple versions from loading at the same time.
 
-## Optional: Install with the PowerShell script
+### Optional: Install with the PowerShell script
 
 The project includes an installer for the **HCC WOTMOD file**. It reads the client version from `version.xml`, creates the matching `mods\<client-version>` folder, backs up existing versioned HCC packages, and installs the specified file. By default, it keeps an existing configuration. The script does **not** install OpenWG GameFace; install that dependency separately first, or use the Full Package.
 
@@ -91,11 +91,11 @@ Open PowerShell in the project directory and run, for example:
 
 Adjust `-GameRoot` and `-PackagePath` to your actual paths. The script requires a valid `version.xml` in `GameRoot` and warns if it cannot find GameFace in the client mods folder. With `-ForceConfig`, it creates a fresh configuration and backs up an existing one.
 
-## Mod Menu and settings dialog (optional)
+### Mod Menu and settings dialog (optional)
 
 HCC works without Aslain's Mod Menu and ModsSettingsBridge. Without these add-ons, you can still use the filters directly in the native carousel filter panel. A compatible ModsSettingsAPI integration adds an HCC settings section with options for statistics fields, filters, sorting rules, and carousel row count. Mod Menu and ModsSettingsBridge are not included in the HCC Full Package.
 
-## After installation
+### After installation
 
 - Restart the client if it was open during installation.
 - Open the hangar, then open the native filter panel on the vehicle carousel.
