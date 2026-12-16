@@ -21,7 +21,7 @@ The Full Package includes HCC and OpenWG GameFace. Release 1.0.31 targets WoT 2.
  
 ## Full detailed installation Guide
 
-### Option A: Full Package (recommended)
+- ### Option A: Full Package (recommended)
 
 The Full Package is a ZIP archive. It already contains HCC and OpenWG GameFace in the directory structure expected by the package.
 
@@ -49,7 +49,7 @@ The Full Package is a ZIP archive. It already contains HCC and OpenWG GameFace i
 
 NOTE: You can also install the Hangar Carousel Classic (including Gameface) by selecting the mod in Aslain´s ModPack Installer, so you are always informed and using the latest version!
 
-### Option B: HCC WOTMOD only
+- ### Option B: HCC WOTMOD only
 
 Use this option if a compatible version of OpenWG GameFace is already installed.
 
