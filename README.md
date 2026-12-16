@@ -38,7 +38,7 @@ NOTE: You can also install the Hangar Carousel Classic (including Gameface) by s
 
 ## Full Package Installation
 
-- If you choose the full zip package, [it](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/latest) includes the carousel mod and GameFace 1.2.2 inside the `mods/2.4.2.1/` folder. Extract it directly into the World of Tanks installation directory, i.e. `G:/Games/World_of_Tanks_EU`.
+- If you choose the [full zip](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/latest) package, it includes the carousel mod and GameFace 1.2.2 inside the `mods/2.4.2.1/` folder. Extract it directly into the World of Tanks installation directory, i.e. `G:/Games/World_of_Tanks_EU`.
 - Aslain's Mod Menu and ModsSettingsBridge are intentionally omitted; get or update them separately via [Aslain's WoT ModPack](https://aslain.com/index.php?/topic/13-download-%E2%98%85-world-of-tanks-%E2%98%85-modpack/).
 
 ## Build Locally
