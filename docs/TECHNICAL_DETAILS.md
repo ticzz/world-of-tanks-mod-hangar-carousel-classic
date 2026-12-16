@@ -66,7 +66,7 @@ You can select one to four rows manually. In automatic mode, the row count is ba
 
 Automatic mode uses the final vehicle list after filtering. No client restart is required.
 
-The release package includes changes for the standard hangar carousel, Comp 7, Frontline, and the vehicle tooltip. The project description explicitly states that HCC filtering and sorting are supported for the Frontline vehicle list; the Comp 7 changes extend carousel row support. Support for individual game modes may change with the client. Use a release that matches your client and rely on validation of that package.
+The release package includes changes for the standard hangar carousel, Comp 7, Frontline, and the vehicle tooltip. The project description explicitly states that HCC filtering and sorting are supported for the Frontline vehicle list; the Comp 7 changes extend carousel row support. Support for individual game modes may change with the client. Use a release that matches your client.
 
 ### Vehicle cards and tooltips
 
