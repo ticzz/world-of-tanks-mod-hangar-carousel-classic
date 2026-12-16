@@ -1,24 +1,35 @@
-# Hangar Carousel Classic – Installationsanleitung
+# Hangar Carousel Classic – Installation Guide
 
-Diese Anleitung beschreibt die Installation von **Hangar Carousel Classic (HCC) 1.0.31** für World of Tanks. Wenn du nicht sicher bist, welche Variante du brauchst, nimm das **Full Package**.
+This guide explains how to install **Hangar Carousel Classic (HCC) 1.0.31** for World of Tanks. If you are unsure which option to choose, use the **Full Package**.
 
-## Voraussetzungen
+## Requirements
 
-- Eine World-of-Tanks-Clientversion, für die das heruntergeladene HCC-Paket gebaut wurde. **Release 1.0.31 ist auf WoT 2.4.2.1 ausgelegt.** Ein Mod-Paket für eine andere Clientversion ist nicht automatisch kompatibel.
-- **OpenWG GameFace** ist für die HCC-Oberfläche erforderlich. Für WoT 2.4.2.1 muss die Full-Package-Variante GameFace 1.2.2 oder neuer enthalten; bei einer Einzelinstallation installierst du eine passende Version selbst.
-- Aslain's Mod Menu und ModsSettingsBridge sind **optional**. Sie werden nur für den zusätzlichen Einstellungsdialog benötigt, nicht für die HCC-Filter im nativen Carousel-Filterfenster.
+- A World of Tanks client version supported by the HCC package you downloaded. **Release 1.0.31 targets WoT 2.4.2.1.** A package built for another client version is not automatically compatible.
+- **OpenWG GameFace** is required for the HCC interface. For WoT 2.4.2.1, the Full Package must include GameFace 1.2.2 or newer. For a standalone installation, install a compatible version separately.
+- Aslain's Mod Menu and ModsSettingsBridge are **optional**. They are only needed for the additional settings dialog, not for HCC filters in the native carousel filter panel.
 
-Lade die Dateien aus dem [HCC-Release 1.0.31](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/tag/v1.0.31). Die Release-Übersicht findest du unter [GitHub Releases](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases).
+Download the files from the [HCC 1.0.31 release](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/tag/v1.0.31). Browse all versions on [GitHub Releases](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases).
 
-## Variante A: Full Package (empfohlen)
+## Quick installation Guide
 
-Das Full Package ist ein ZIP-Archiv. Es enthält HCC und OpenWG GameFace bereits in der vom Paket vorgesehenen Verzeichnisstruktur.
+1. Download `hangar_carousel_classic_1.0.31_full.zip` from the [HCC 1.0.31 release](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/tag/v1.0.31).
+2. Exit World of Tanks and extract the ZIP contents into the WoT installation folder that contains `WorldOfTanks.exe`.
+3. Start the game and open the native vehicle carousel filter panel in the hangar.
 
-1. Beende World of Tanks vollständig.
-2. Lade `hangar_carousel_classic_1.0.31_full.zip` aus dem [Release](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/tag/v1.0.31) herunter.
-3. Öffne den Installationsordner des WoT-Clients. Das ist der Ordner, in dem sich unter anderem `WorldOfTanks.exe` und `version.xml` befinden.
-4. Entpacke **den Inhalt** des ZIP-Archivs direkt in diesen WoT-Hauptordner. Bestätige, dass die Ordner zusammengeführt werden, falls Windows danach fragt.
-5. Prüfe, dass die Dateien unter `mods\<Clientversion>\` liegen. Für das Ziel von Release 1.0.31 sieht die Struktur beispielsweise so aus:
+The Full Package includes HCC and OpenWG GameFace. Release 1.0.31 targets WoT 2.4.2.1; make sure the package matches your client version. For detailed steps, standalone installation, troubleshooting, and update or uninstall instructions, see the sections below.
+
+### 
+## Full detailed installation Guide
+
+## Option A: Full Package (recommended)
+
+The Full Package is a ZIP archive. It already contains HCC and OpenWG GameFace in the directory structure expected by the package.
+
+1. Exit World of Tanks completely.
+2. Download `hangar_carousel_classic_1.0.31_full.zip` from the [release](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/tag/v1.0.31).
+3. Open the WoT client installation directory. This is the folder containing files such as `WorldOfTanks.exe` and `version.xml`.
+4. Extract the **contents** of the ZIP directly into this WoT root folder. Allow Windows to merge folders if prompted.
+5. Check that the files are under `mods\<client-version>\`. For the target of release 1.0.31, the structure should look like this:
 
    ```text
    World_of_Tanks_EU\
@@ -29,25 +40,25 @@ Das Full Package ist ein ZIP-Archiv. Es enthält HCC und OpenWG GameFace bereits
             └─ net.openwg.gameface_1.2.2.wotmod
    ```
 
-   Verwende den Versionsordner, der zu deinem Client und dem Release passt. Wenn dein Client eine andere Versionsnummer hat, installiere nicht einfach in `2.4.2.1`, sondern besorge ein dafür vorgesehenes HCC-Paket.
-6. Starte das Spiel und öffne im Hangar das native Filterfenster des Fahrzeug-Carousels. Dort sollten die HCC-Filter und Carousel-Steuerelemente erscheinen.
+   Use the version folder that matches your client and the release. If your client has a different version number, do not install this package into `2.4.2.1`; obtain an HCC package built for your client instead.
+6. Launch the game and open the native vehicle carousel filter panel in the hangar. The HCC filters and carousel controls should appear there.
 
-**Wichtig:** Entpacke das ZIP nicht in einen zusätzlichen Ordner innerhalb von `mods` und kopiere das ZIP-Archiv nicht selbst dorthin. Entscheidend ist, dass die im Archiv enthaltenen `mods\...`-Pfade im WoT-Hauptordner landen.
+**Important:** Do not extract the ZIP into an extra folder inside `mods`, and do not copy the ZIP archive itself into that folder. The archive's `mods\...` paths must be extracted into the WoT root directory.
 
-Das Full Package enthält weder Aslain's Mod Menu noch ModsSettingsBridge. Diese Komponenten musst du bei Bedarf separat beziehen.
+The Full Package does not include Aslain's Mod Menu or ModsSettingsBridge. Obtain those separately if you need them.
 
-## Variante B: Nur die HCC-WOTMOD-Datei
+## Option B: HCC WOTMOD only
 
-Diese Variante ist sinnvoll, wenn OpenWG GameFace bereits passend installiert ist.
+Use this option if a compatible version of OpenWG GameFace is already installed.
 
-1. Beende World of Tanks vollständig.
-2. Lade `mod_hangar_carousel_classic_1.0.31.wotmod` aus dem [Release 1.0.31](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/tag/v1.0.31).
-3. Öffne den zum Client passenden Ordner `mods\<Clientversion>\` im WoT-Installationsordner.
-4. Kopiere die HCC-`.wotmod`-Datei in diesen Ordner.
-5. Stelle sicher, dass dort auch eine passende `net.openwg.gameface_*.wotmod`-Datei vorhanden ist. Bei WoT 2.4.2.1 ist GameFace 1.2.2 oder neuer erforderlich. Beziehe GameFace aus den OpenWG-Releases und prüfe, dass die Version für deinen WoT-Client geeignet ist.
-6. Starte das Spiel und kontrolliere das native Carousel-Filterfenster.
+1. Exit World of Tanks completely.
+2. Download `mod_hangar_carousel_classic_1.0.31.wotmod` from the [1.0.31 release](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/tag/v1.0.31).
+3. Open the `mods\<client-version>\` folder for your client inside the WoT installation directory.
+4. Copy the HCC `.wotmod` file into that folder.
+5. Make sure a compatible `net.openwg.gameface_*.wotmod` file is also installed there. WoT 2.4.2.1 requires GameFace 1.2.2 or newer. Download GameFace from the OpenWG releases and confirm that the version supports your WoT client.
+6. Launch the game and check the native carousel filter panel.
 
-Ein mögliches Ergebnis:
+Example:
 
 ```text
 World_of_Tanks_EU\mods\2.4.2.1\
@@ -56,13 +67,13 @@ World_of_Tanks_EU\mods\2.4.2.1\
    └─ net.openwg.gameface_1.2.2.wotmod
 ```
 
-Lege keine zweite, ältere HCC-Version parallel zur neuen Version ab. Entferne vor dem Update alte `mod_hangar_carousel_classic*.wotmod`-Dateien aus dem Versionsordner, damit nicht mehrere Versionen gleichzeitig geladen werden.
+Do not keep an older HCC version alongside the new one. Before updating, remove old `mod_hangar_carousel_classic*.wotmod` files from the version folder to prevent multiple versions from loading at the same time.
 
-## Optional: Installation mit dem PowerShell-Skript
+## Optional: Install with the PowerShell script
 
-Im Projekt liegt ein Installationsskript für die **HCC-WOTMOD-Datei**. Es ermittelt die Clientversion aus `version.xml`, legt den passenden `mods\<Clientversion>`-Ordner an, sichert vorhandene versionierte HCC-Pakete und installiert die angegebene Datei. Eine vorhandene Konfiguration bleibt standardmäßig erhalten. Das Skript installiert **OpenWG GameFace nicht**; die Abhängigkeit musst du vorher selbst installieren oder das Full Package verwenden.
+The project includes an installer for the **HCC WOTMOD file**. It reads the client version from `version.xml`, creates the matching `mods\<client-version>` folder, backs up existing versioned HCC packages, and installs the specified file. By default, it keeps an existing configuration. The script does **not** install OpenWG GameFace; install that dependency separately first, or use the Full Package.
 
-Öffne PowerShell im Projektordner und führe zum Beispiel aus:
+Open PowerShell in the project directory and run, for example:
 
 ```powershell
 .\tools\install.ps1 `
@@ -70,64 +81,64 @@ Im Projekt liegt ein Installationsskript für die **HCC-WOTMOD-Datei**. Es ermit
   -PackagePath ".\dist\mod_hangar_carousel_classic_1.0.31.wotmod"
 ```
 
-Passe `-GameRoot` und `-PackagePath` an deine tatsächlichen Pfade an. Das Skript benötigt eine gültige `version.xml` im GameRoot und meldet eine Warnung, falls es GameFace im Client-Modsordner nicht findet. Mit `-ForceConfig` wird die Konfiguration neu angelegt; eine vorhandene Konfiguration wird dabei vom Skript gesichert.
+Adjust `-GameRoot` and `-PackagePath` to your actual paths. The script requires a valid `version.xml` in `GameRoot` and warns if it cannot find GameFace in the client mods folder. With `-ForceConfig`, it creates a fresh configuration and backs up an existing one.
 
-## Mod Menu und Einstellungsdialog (optional)
+## Mod Menu and settings dialog (optional)
 
-HCC funktioniert auch ohne Aslain's Mod Menu und ModsSettingsBridge. Ohne diese Zusatzkomponenten kannst du die Filter direkt im nativen Carousel-Filterfenster verwenden. Mit kompatibler ModsSettingsAPI-Integration steht zusätzlich ein HCC-Einstellungsbereich zur Verfügung, unter anderem für Statistikfelder, Filter, Sortierregeln und Zeilenanzahl. Mod Menu und ModsSettingsBridge sind nicht Teil des HCC-Full-Packages.
+HCC works without Aslain's Mod Menu and ModsSettingsBridge. Without these add-ons, you can still use the filters directly in the native carousel filter panel. A compatible ModsSettingsAPI integration adds an HCC settings section with options for statistics fields, filters, sorting rules, and carousel row count. Mod Menu and ModsSettingsBridge are not included in the HCC Full Package.
 
-## Nach der Installation
+## After installation
 
-- Starte den Client neu, wenn er während der Installation geöffnet war.
-- Öffne den Hangar und anschließend das native Filterfenster am Fahrzeug-Carousel.
-- Die HCC-Filter lassen sich dort einzeln ein- und ausschalten. Mehrere aktive HCC-Filter werden gemeinsam angewendet.
-- Falls kein HCC-Einstellungsdialog vorhanden ist, die nativen HCC-Filter aber sichtbar sind, ist HCC trotzdem installiert und nutzbar. Der zusätzliche Dialog ist optional.
+- Restart the client if it was open during installation.
+- Open the hangar, then open the native filter panel on the vehicle carousel.
+- Toggle HCC filters individually in that panel. Multiple active HCC filters are applied together.
+- If the HCC settings dialog is missing but the native HCC filters are visible, HCC is installed and usable. The extra dialog is optional.
 
-## Fehlerbehebung
+## Troubleshooting
 
-### Es erscheinen keine HCC-Steuerelemente
+### No HCC controls appear
 
-1. Prüfe, ob sowohl die HCC-WOTMOD als auch `net.openwg.gameface_*.wotmod` im Modsordner derselben Clientversion liegen.
-2. Prüfe, ob du ein HCC-Release verwendest, das zu deiner WoT-Clientversion passt. Release 1.0.31 zielt auf 2.4.2.1.
-3. Entferne doppelte oder ältere HCC-WOTMOD-Dateien.
-4. Starte das Spiel nach Änderungen am Modsordner vollständig neu.
-5. Wenn das Problem bleibt, prüfe die WoT-Clientlogs auf Einträge mit `mod_hangar_carousel_classic` oder `net.openwg.gameface`.
+1. Check that both the HCC WOTMOD and `net.openwg.gameface_*.wotmod` are in the mods folder for the same client version.
+2. Check that the HCC release matches your WoT client version. Release 1.0.31 targets 2.4.2.1.
+3. Remove duplicate or older HCC WOTMOD files.
+4. Fully restart the game after changing files in the mods folder.
+5. If the problem persists, search the WoT client logs for `mod_hangar_carousel_classic` or `net.openwg.gameface`.
 
-### HCC-Filter sind da, aber der Einstellungsdialog fehlt
+### HCC filters are visible, but the settings dialog is missing
 
-Das ist ohne Mod Menu und ModsSettingsBridge erwartetes Verhalten. Die Filter im nativen Carousel-Filterfenster benötigen diesen Dialog nicht. Installiere oder aktualisiere die Zusatzkomponenten nur, wenn du den separaten Einstellungsdialog verwenden möchtest.
+This is expected if Mod Menu and ModsSettingsBridge are not installed. The filters in the native carousel filter panel do not require that dialog. Install or update the add-ons only if you want to use the separate settings dialog.
 
-### Konfiguration oder Filterauswahl bleibt nicht erhalten
+### Configuration or filter selection is not being retained
 
-Unter Windows speichert HCC seine Einstellungen standardmäßig unter:
+On Windows, HCC stores its settings by default under:
 
 ```text
 %APPDATA%\Wargaming.net\WorldOfTanks\mods\mod_hangar_carousel_classic\
 ```
 
-`config.json` enthält die Mod-Konfiguration; `runtime.json` speichert unter anderem die aktiven Filter und die Carousel-Zeilenwahl. Lösche diese Dateien nicht als ersten Fehlerbehebungsschritt. Sichere sie zuerst, wenn du sie manuell bearbeiten oder zurücksetzen möchtest.
+`config.json` contains the mod configuration; `runtime.json` stores items such as active filters and the carousel row selection. Do not delete these files as a first troubleshooting step. Back them up before editing or resetting them manually.
 
-## Update oder Deinstallation
+## Updating or uninstalling
 
 ### Update
 
-1. Beende das Spiel.
-2. Entferne alte HCC-`.wotmod`-Dateien aus `mods\<Clientversion>\`.
-3. Installiere das neue, zur Clientversion passende Release.
-4. Lass die HCC-Konfiguration im Preferences-Ordner bestehen, wenn du deine Einstellungen behalten möchtest.
-5. Starte das Spiel neu.
+1. Exit the game.
+2. Remove old HCC `.wotmod` files from `mods\<client-version>\`.
+3. Install the new release that matches your client version.
+4. Keep the HCC configuration in the preferences folder if you want to retain your settings.
+5. Restart the game.
 
-Bei einer Full-Package-Installation aktualisierst du HCC und GameFace gemeinsam. Bei einer Einzelinstallation prüfst du separat, ob die installierte GameFace-Version weiterhin die Mindestanforderung des neuen HCC-Releases erfüllt.
+With a Full Package installation, update HCC and GameFace together. With a standalone installation, check separately that the installed GameFace version still meets the new HCC release's requirements.
 
-### Deinstallation
+### Uninstall
 
-1. Beende das Spiel.
-2. Lösche die HCC-Datei `mod_hangar_carousel_classic*.wotmod` aus dem verwendeten `mods\<Clientversion>\`-Ordner.
-3. Lösche `net.openwg.gameface_*.wotmod` nur dann, wenn keine andere installierte Mod davon abhängt.
-4. Wenn auch alle HCC-Einstellungen entfernt werden sollen, sichere oder lösche anschließend den HCC-Konfigurationsordner im Preferences-Verzeichnis.
+1. Exit the game.
+2. Delete `mod_hangar_carousel_classic*.wotmod` from the `mods\<client-version>\` folder used by the client.
+3. Delete `net.openwg.gameface_*.wotmod` only if no other installed mod depends on it.
+4. To remove all HCC settings as well, back up or delete the HCC configuration folder in the preferences directory.
 
-## Nützliche Links
+## Useful links
 
-- [Release 1.0.31 und Downloads](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/tag/v1.0.31)
-- [Alle HCC-Releases](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases)
-- [Technische Details zu HCC](./TECHNICAL_DETAILS.md)
+- [Release 1.0.31 and downloads](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/tag/v1.0.31)
+- [All HCC releases](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases)
+- [HCC technical details](./TECHNICAL_DETAILS.md)
