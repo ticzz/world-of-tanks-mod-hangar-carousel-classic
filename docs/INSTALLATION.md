@@ -18,7 +18,9 @@ Download the files from the [latest releases](https://github.com/ticzz/world-of-
 
 The Full Package includes HCC and OpenWG GameFace. 
 
+
 For detailed step by step guide, standalone installation, troubleshooting, and update or uninstall instructions, see the sections below.
+
 
 ## Full detailed installation Guide
 
