@@ -23,7 +23,7 @@ The Full Package includes HCC and OpenWG GameFace. Release 1.0.31 targets WoT 2.
 
 - ### Option A: Full Package (recommended)
 
-The Full Package is a ZIP archive. It already contains HCC and OpenWG GameFace in the directory structure expected by the package.
+The Full Package is a ZIP archive. It already contains HCC and OpenWG GameFace in the directory structure expected by the game.
 
 1. Exit World of Tanks completely.
 2. Download `hangar_carousel_classic_1.0.31_full.zip` from the [release](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/tag/v1.0.31).
