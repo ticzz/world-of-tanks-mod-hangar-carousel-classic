@@ -58,7 +58,7 @@ Use this option if a compatible version of OpenWG GameFace is already installed.
 2. Download `mod_hangar_carousel_classic_1.0.31.wotmod` from the [1.0.31 release](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/tag/v1.0.31).
 3. Open the `mods\<client-version>\` folder for your client inside the WoT installation directory.
 4. Copy the HCC `.wotmod` file into that folder.
-5. Make sure a compatible `net.openwg.gameface_*.wotmod` file is also installed there. WoT 2.4.2.1 requires GameFace 1.2.2 or newer. Download latest [GameFace](https://gitlab.com/openwg/wot.gameface/-/releases) from OpenWG releases and also place it in the `mods\2.4.2.1\` folder.
+5. Make sure `net.openwg.gameface_*.wotmod` file is also installed there. Download latest [GameFace](https://gitlab.com/openwg/wot.gameface/-/releases) from OpenWG releases and also place it in the `mods\2.4.2.1\` folder.
 6. Launch the game and check the native carousel filter panel.
 
 Example:
