@@ -4,7 +4,7 @@ This guide explains how to install **Hangar Carousel Classic (HCC) 1.0.31** for 
 
 ### Requirements
 
-- A World of Tanks client version supported by the HCC package you downloaded. **Release 1.0.31 targets WoT 2.4.2.1.** A package built for another client version is not automatically compatible.
+- A World of Tanks client which version is supported by the HCC package you downloaded. **Release 1.0.31 targets WoT 2.4.2.1.** A package built for another client version is not automatically compatible.
 - **OpenWG GameFace** is required for the HCC interface. For WoT 2.4.2.1, the Full Package must include GameFace 1.2.2 or newer. For a standalone installation, install a compatible version separately.
 - Aslain's Mod Menu and ModsSettingsBridge are **optional**. They are only needed for the additional settings dialog, not for HCC filters in the native carousel filter panel.
 
