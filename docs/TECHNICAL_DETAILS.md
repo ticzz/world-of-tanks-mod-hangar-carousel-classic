@@ -83,7 +83,7 @@ Statistics can be enabled or disabled globally. A minimum battle count controls 
 
 ### Action cards
 
-HCC can optionally hide the native action cards for buying a vehicle, buying a garage slot, and restoring a vehicle. These options only affect the visibility of those cells.
+HCC can optionally hide the native action cards at the end of the carousel for buying a vehicle, buying a garage slot, and restoring a vehicle. These options only affect the visibility of those cells.
 
 ## Settings and saved data
 
