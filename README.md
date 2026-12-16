@@ -24,7 +24,7 @@ Classic-style hangar carousel for World of Tanks 2.x with native Gameface integr
 ## How to Install (using .wotmod only)
 
 - See the complete [installation guide](docs/INSTALLATION.md).
-- Download the [v1.0.31 release](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/tag/v1.0.31). Remove the older HCC WOTMOD from your mods folder before installing the new one.
+- Download the [latest version](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/latest). Remove older HCC WOTMOD from your mods folder before installing the new one.
 - Copy the `.wotmod` file into your World of Tanks client's mods directory. 
 For instance, you might place it in a path like `G:/Games/World_of_Tanks_EU/mods/2.4.2.1/`.
 - The standalone WOTMOD requires `net.openwg.gameface_1.2.2.wotmod` or newer in the same client mods folder. The full package already includes GameFace 1.2.2.
@@ -35,7 +35,7 @@ For instance, you might place it in a path like `G:/Games/World_of_Tanks_EU/mods
 
 ## Full Package Installation
 
-- If you choose the complete package, [hangar_carousel_classic_1.0.31_full.zip](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/download/v1.0.31/hangar_carousel_classic_1.0.31_full.zip) includes the carousel mod and GameFace 1.2.2 in `mods/2.4.2.1/`. Extract it directly into the World of Tanks installation directory. Aslain's Mod Menu and ModsSettingsBridge are intentionally omitted; get or update them separately via [Aslain's WoT ModPack](https://aslain.com/index.php?/topic/13-download-%E2%98%85-world-of-tanks-%E2%98%85-modpack/) if needed.
+- If you choose the complete zip package, [it](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/download/v1.0.31/hangar_carousel_classic_1.0.31_full.zip) includes the carousel mod and GameFace 1.2.2 in `mods/2.4.2.1/`. Extract it directly into the World of Tanks installation directory like `G:/Games/World_of_Tanks_EU`. Aslain's Mod Menu and ModsSettingsBridge are intentionally omitted; get or update them separately via [Aslain's WoT ModPack](https://aslain.com/index.php?/topic/13-download-%E2%98%85-world-of-tanks-%E2%98%85-modpack/) if you want to use the in-game settings menu.
 
 ## Build Locally
 
