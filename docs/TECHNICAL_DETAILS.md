@@ -135,7 +135,7 @@ Example local build, validation, and explicit installation of the generated WOTM
   -GameRoot "G:\Games\World_of_Tanks_EU" `
   -PackagePath ".\dist\mod_hangar_carousel_classic_1.0.31.wotmod"
 ```
-Note: You need to change the GameRoot to the path used on your machine, like `C:\World_of_Tanks_EU` or wherever your game is installed to.
+Note: You need to change the GameRoot to the path used on your machine, like `C:\World_of_Tanks_EU` or wherever your game is installed.
 
 Alternatively, pass `-Install` to install directly after a successful build. The build patchers modify client resources in the generated package; they are not general-purpose tools for arbitrary WoT client versions. Use a release that targets your client version.
 
