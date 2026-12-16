@@ -1,7 +1,7 @@
 # **Project Discontinued!**   
 # *Aslain rebuild a improved and more extended version for the carousel which u can find in his [ModPack](https://aslain.com/index.php?/topic/13-download-%E2%98%85-world-of-tanks-%E2%98%85-modpack/). It´s called _"carousel extended"_!*
-<br/>
-<br/>
+\
+\
 \
 # Hangar Carousel Classic (World of Tanks Mod)
 
