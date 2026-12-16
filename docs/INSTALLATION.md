@@ -48,8 +48,6 @@ The Full Package is a ZIP archive. It already contains HCC and OpenWG GameFace i
 
 - Aslain's Mod Menu and ModsSettingsBridge are optional and are not included in the full package. If you want to use the in-game settings menu, install them separately via [Aslain's WoT ModPack](https://aslain.com/index.php?/topic/13-download-%E2%98%85-world-of-tanks-%E2%98%85-modpack/).
 
-NOTE: You can also install the Hangar Carousel Classic (including Gameface) by selecting the mod in Aslain´s ModPack Installer, so you are always informed and using the latest version!
-
 - ### Option B: HCC WOTMOD only
 
 Use this option if a compatible version of OpenWG GameFace is already installed.
