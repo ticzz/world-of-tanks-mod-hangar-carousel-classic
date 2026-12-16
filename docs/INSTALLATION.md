@@ -77,7 +77,7 @@ World_of_Tanks_EU\mods\2.4.2.1\
 
 Do not keep an older HCC version alongside the new one. Before updating, remove old `mod_hangar_carousel_classic*.wotmod` files from the version folder to prevent multiple versions from loading at the same time.
 
-### Optional: Install with the PowerShell script
+- ### Optional: Install with the PowerShell script
 
 The project includes an installer for the **HCC WOTMOD file**. It reads the client version from `version.xml`, creates the matching `mods\<client-version>` folder, backs up existing versioned HCC packages, and installs the specified file. By default, it keeps an existing configuration. The script does **not** install OpenWG GameFace; install that dependency separately first, or use the Full Package.
 
@@ -91,11 +91,11 @@ Open PowerShell in the project directory and run, for example:
 
 Adjust `-GameRoot` and `-PackagePath` to your actual paths. The script requires a valid `version.xml` in `GameRoot` and warns if it cannot find GameFace in the client mods folder. With `-ForceConfig`, it creates a fresh configuration and backs up an existing one.
 
-### Mod Menu and settings dialog (optional)
+- ### Mod Menu and settings dialog (optional)
 
 HCC works without Aslain's Mod Menu and ModsSettingsBridge. Without these add-ons, you can still use the filters directly in the native carousel filter panel. A compatible ModsSettingsAPI integration adds an HCC settings section with options for statistics fields, filters, sorting rules, and carousel row count. Mod Menu and ModsSettingsBridge are not included in the HCC Full Package.
 
-### After installation
+- ### After installation
 
 - Restart the client if it was open during installation.
 - Open the hangar, then open the native filter panel on the vehicle carousel.
@@ -104,7 +104,7 @@ HCC works without Aslain's Mod Menu and ModsSettingsBridge. Without these add-on
 
 ## Troubleshooting
 
-### No HCC controls appear
+- ### No HCC controls appear
 
 1. Check that both the HCC WOTMOD and `net.openwg.gameface_*.wotmod` are in the mods folder for the same client version.
 2. Check that the HCC release matches your WoT client version. Release 1.0.31 targets 2.4.2.1.
@@ -112,11 +112,11 @@ HCC works without Aslain's Mod Menu and ModsSettingsBridge. Without these add-on
 4. Fully restart the game after changing files in the mods folder.
 5. If the problem persists, search the WoT client logs for `mod_hangar_carousel_classic` or `net.openwg.gameface`.
 
-### HCC filters are visible, but the settings dialog is missing
+- ### HCC filters are visible, but the settings dialog is missing
 
 This is expected if Mod Menu and ModsSettingsBridge are not installed. The filters in the native carousel filter panel do not require that dialog. Install or update the add-ons only if you want to use the separate settings dialog.
 
-### Configuration or filter selection is not being retained
+- ### Configuration or filter selection is not being retained
 
 On Windows, HCC stores its settings by default under:
 
@@ -128,7 +128,7 @@ On Windows, HCC stores its settings by default under:
 
 ## Updating or uninstalling
 
-### Update
+- ### Update
 
 1. Exit the game.
 2. Remove old HCC `.wotmod` files from `mods\<client-version>\`.
@@ -138,7 +138,7 @@ On Windows, HCC stores its settings by default under:
 
 With a Full Package installation, update HCC and GameFace together. With a standalone installation, check separately that the installed GameFace version still meets the new HCC release's requirements.
 
-### Uninstall
+- ### Uninstall
 
 1. Exit the game.
 2. Delete `mod_hangar_carousel_classic*.wotmod` from the `mods\<client-version>\` folder used by the client.
