@@ -30,7 +30,7 @@ The Full Package is a ZIP archive. It already contains HCC and OpenWG GameFace i
 2. Download `hangar_carousel_classic_1.0.xx_full.zip` from the [latest releases](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/latest).
 3. Open the WoT client installation directory. This is the folder containing files such as `WorldOfTanks.exe` and `version.xml`.
 4. Extract the **contents** of the ZIP directly into this WoT root folder. Allow Windows to merge folders if prompted.
-5. Check that the files are under `mods\<client-version>\`. For the target of release 1.0.31, the structure should look like this:
+5. Check that the files are under `mods\<client-version>\`. The structure should look like this:
 
    ```text
    World_of_Tanks_EU\
