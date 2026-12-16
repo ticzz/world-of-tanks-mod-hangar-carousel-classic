@@ -16,7 +16,7 @@ Download the files from the [latest releases](https://github.com/ticzz/world-of-
 2. Exit World of Tanks and extract the ZIP contents into the WoT installation folder that contains `WorldOfTanks.exe`.
 3. Start the game and open the native vehicle carousel filter panel in the hangar.
 
-The Full Package includes HCC and OpenWG GameFace. Release 1.0.31 targets WoT 2.4.2.1; make sure the package matches your client version. For detailed step by step guide, standalone installation, troubleshooting, and update or uninstall instructions, see the sections below.
+The Full Package includes HCC and OpenWG GameFace. For detailed step by step guide, standalone installation, troubleshooting, and update or uninstall instructions, see the sections below.
 
  
 ## Full detailed installation Guide
