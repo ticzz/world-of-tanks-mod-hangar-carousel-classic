@@ -1,5 +1,5 @@
-**Project Discontinued!** 
-**Aslain rebuild a improved and more extended version for the carousel which u can find in his ModPack. It´s called _"carousel extended"_!**
+**Project Discontinued!**`#0969DA` 
+*Aslain rebuild a improved and more extended version for the carousel which u can find in his ModPack. It´s called _"carousel extended"_!*
 
 -
 
