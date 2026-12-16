@@ -34,8 +34,6 @@ For instance, you might place it in a path like `G:/Games/World_of_Tanks_EU/mods
 
 - Aslain's Mod Menu and ModsSettingsBridge are optional and are not included in the full package. If you want to use the in-game settings menu, install them separately via [Aslain's WoT ModPack](https://aslain.com/index.php?/topic/13-download-%E2%98%85-world-of-tanks-%E2%98%85-modpack/).
 
-NOTE: You can also install the Hangar Carousel Classic (including Gameface) by selecting the mod in Aslain´s ModPack Installer, so you are always informed and using the latest version!
-
 ## Full Package Installation
 
 - If you choose the [full zip](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/latest) package, it includes the carousel mod and GameFace 1.2.2 inside the `mods/2.4.2.1/` folder. Extract it directly into the World of Tanks installation directory, i.e. `G:/Games/World_of_Tanks_EU`.
