@@ -1,9 +1,3 @@
-# **Project Discontinued! († 17.12.26)**   
-# *Aslain has created an improved and expanded version of the carousel, which you can find in his [ModPack](https://aslain.com/index.php?/topic/13-download-%E2%98%85-world-of-tanks-%E2%98%85-modpack/). It's called "Carousel Extended"!*
-\
-\
-<br/>
-
 # Hangar Carousel Classic (World of Tanks Mod)
 
 Classic-style hangar carousel for World of Tanks 2.x with native Gameface integration, advanced sorting, and card stats overlays.
