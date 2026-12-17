@@ -1,18 +1,18 @@
 # Hangar Carousel Classic – Installation Guide
 
-This guide covers the current source build, **Hangar Carousel Classic (HCC) 1.0.32**, for WoT 2.4.2.2. The latest published v1.0.31 package targets WoT 2.4.2.1 and must not be installed into the 2.4.2.2 client. Until v1.0.32 is published, build it locally using the steps below.
+This guide covers **Hangar Carousel Classic (HCC) 1.0.32** for WoT 2.4.2.2. If unsure, use the Full Package.
 
 ### Requirements
 
-- A World of Tanks client matching the package. **The current source build 1.0.32 targets WoT 2.4.2.2; published release 1.0.31 targets 2.4.2.1.** Packages built for another client version are not automatically compatible.
+- A World of Tanks client matching the package. **Release 1.0.32 targets WoT 2.4.2.2; release 1.0.31 targets 2.4.2.1.** Packages built for another client version are not automatically compatible.
 - **OpenWG GameFace** is required for the HCC interface. For the standalone mod installation, download [Gameface](https://gitlab.com/openwg/wot.gameface/-/releases) from OpenWG and install it separately.
 - Aslain's Mod Menu and ModsSettingsBridge are **optional**. They are only needed for the additional settings dialog, not for HCC filters in the native carousel filter panel.
 
-The public [latest releases](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/latest) currently contain v1.0.31 for WoT 2.4.2.1. For WoT 2.4.2.2, build the current source version locally; browse published versions on [GitHub Releases](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases).
+Download the files from the [latest release](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/latest). Browse all versions on [GitHub Releases](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases).
 
 ### Quick installation Guide
 
-1. Run `.\tools\build.ps1 -GameRoot "<WoT installation folder>"` to build v1.0.32 and its full package from the 2.4.2.2 client.
+1. Download `hangar_carousel_classic_1.0.32_full.zip` from the [release](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/tag/v1.0.32).
 2. Exit World of Tanks and extract the ZIP contents into the WoT installation folder that contains `WorldOfTanks.exe`.
 3. Start the game and open the native vehicle carousel filter panel in the hangar.
 
@@ -27,7 +27,7 @@ For detailed step by step guide, standalone installation, troubleshooting, and u
 The Full Package is a ZIP archive. It already contains HCC and OpenWG GameFace in the directory structure expected by the game.
 
 1. Exit World of Tanks completely.
-2. Run `.\tools\build.ps1 -GameRoot "<WoT installation folder>"` and use the generated `dist\hangar_carousel_classic_1.0.32_full.zip`.
+2. Download `hangar_carousel_classic_1.0.32_full.zip` from the [release](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/tag/v1.0.32).
 3. Open the WoT client installation directory. This is the folder containing files such as `WorldOfTanks.exe` and `version.xml`.
 4. Extract the **contents** of the ZIP directly into this WoT root folder. Allow Windows to merge folders if prompted.
 5. Check that the files are under `mods\<client-version>\`. The structure should look like this:
@@ -41,7 +41,7 @@ The Full Package is a ZIP archive. It already contains HCC and OpenWG GameFace i
             └─ net.openwg.gameface_1.2.2.wotmod
    ```
 
-   The v1.0.32 build matches WoT 2.4.2.2. Do not install the published v1.0.31 package into this client; it targets 2.4.2.1.
+   Release v1.0.32 matches WoT 2.4.2.2. Do not install v1.0.31 into this client; it targets 2.4.2.1.
 6. Launch the game and open the native vehicle carousel filter panel in the hangar. The HCC filters and carousel controls should appear there.
 
 **Important:** Do not extract the ZIP into an extra folder inside `mods`, and do not copy the ZIP archive itself into that folder. The archive's `mods\...` paths must be extracted into the WoT root directory.
@@ -55,7 +55,7 @@ NOTE: You can also install the Hangar Carousel Classic (including Gameface) by s
 Use this option if a compatible version of OpenWG GameFace is already installed.
 
 1. Exit World of Tanks completely.
-2. Build the project for WoT 2.4.2.2 with `.\tools\build.ps1 -GameRoot "<WoT installation folder>"` and use `dist\mod_hangar_carousel_classic_1.0.32.wotmod`.
+2. Download `mod_hangar_carousel_classic_1.0.32.wotmod` from the [release](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/tag/v1.0.32).
 3. Open the `mods\<client-version>\` folder for your client inside the WoT installation directory.
 4. Copy the HCC `.wotmod` file into that folder.
 5. Make sure `net.openwg.gameface_*.wotmod` file is also installed there. Download latest [GameFace](https://gitlab.com/openwg/wot.gameface/-/releases) from OpenWG releases and also place it in the `mods\2.4.2.2\` folder.
@@ -108,7 +108,7 @@ HCC works without Aslain's Mod Menu and ModsSettingsBridge. Without these add-on
 - ### No HCC controls appear
 
 1. Check that both the HCC WOTMOD and `net.openwg.gameface_*.wotmod` are in the mods folder for the same client version.
-2. Check that the HCC package matches your WoT client version. The current source build 1.0.32 targets 2.4.2.2; published release 1.0.31 targets 2.4.2.1.
+2. Check that the HCC package matches your WoT client version. Release 1.0.32 targets 2.4.2.2; release 1.0.31 targets 2.4.2.1.
 3. Remove duplicate or older HCC WOTMOD files.
 4. Fully restart the game after changing files in the mods folder.
 5. If the problem persists, search the WoT client logs for `mod_hangar_carousel_classic` or `net.openwg.gameface`.
@@ -148,7 +148,8 @@ With a Full Package installation, update HCC and GameFace together. With a stand
 
 ## Useful links
 
-- [Current source update notes: v1.0.32](./RELEASE_NOTES_1.0.32.md)
+- [Release 1.0.32 and downloads](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/tag/v1.0.32)
+- [Release notes: v1.0.32](./RELEASE_NOTES_1.0.32.md)
 - [Published release 1.0.31 for WoT 2.4.2.1](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/tag/v1.0.31)
 - [All HCC releases](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases)
 - [HCC technical details](./TECHNICAL_DETAILS.md)

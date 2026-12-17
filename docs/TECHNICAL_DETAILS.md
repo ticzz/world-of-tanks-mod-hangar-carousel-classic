@@ -1,6 +1,6 @@
 # Hangar Carousel Classic – Technical Details
 
-This document describes the architecture, features, configuration, and packaging of the current source build, **Hangar Carousel Classic (HCC) 1.0.32**, targeting WoT 2.4.2.2. The latest published release, 1.0.31, targets WoT 2.4.2.1.
+This document describes the architecture, features, configuration, and packaging of **Hangar Carousel Classic (HCC) 1.0.32**, targeting WoT 2.4.2.2. It complements the [installation guide](./INSTALLATION.md).
 
 ## Overview
 

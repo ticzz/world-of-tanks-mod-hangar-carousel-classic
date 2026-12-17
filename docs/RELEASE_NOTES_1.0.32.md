@@ -4,6 +4,8 @@
 
 - Update verified native hangar, Comp 7, Frontline, and vehicle-tooltip bundle support for World of Tanks 2.4.2.2.
 - Preserve the existing carousel filtering, sorting, and row-layout integration for the rebuilt 2.4.2.2 bundles.
+- Synchronize sorting criteria between the carousel controls and ModsSettingsAPI. Sorting criteria selected in the carousel use activation order, with the first selected taking priority.
+- Update the native-resource compatibility check for WoT 2.4.2.2.
 
 ## Requirements
 
