@@ -18,7 +18,8 @@ $profiles = @(
             '0F70F90D3ED8154F46BAE0C02D13497C8CC2134035205B2D9FD1DC5EF511DF47',
             'BC947B3D9EE261181F8903AFC297F34451F5A0328875F92DDA3F5C3FFDC044DC',
             '81BA2BAF167F428204E161E6CC058D657D60CA048CBE687641C6910F4F286250',
-            'C0B7F2581C60D1E0E0344ED9BE286B11259A6A9652340B793E86BD18CD0D7AF0'
+            'C0B7F2581C60D1E0E0344ED9BE286B11259A6A9652340B793E86BD18CD0D7AF0',
+            'D75F3FC38CD6310805B424136D497F61871E06B2C3781181CD9E032076594FC7'
         )
     },
     @{
@@ -217,8 +218,8 @@ else {
     )
 }
 
-if ($sourceHash -in @('81BA2BAF167F428204E161E6CC058D657D60CA048CBE687641C6910F4F286250', 'C0B7F2581C60D1E0E0344ED9BE286B11259A6A9652340B793E86BD18CD0D7AF0')) {
-    # WoT 2.4.2.0 rebuilt this bundle: same patch points, other minified names
+if ($sourceHash -in @('81BA2BAF167F428204E161E6CC058D657D60CA048CBE687641C6910F4F286250', 'C0B7F2581C60D1E0E0344ED9BE286B11259A6A9652340B793E86BD18CD0D7AF0', 'D75F3FC38CD6310805B424136D497F61871E06B2C3781181CD9E032076594FC7')) {
+    # Rebuilt minifier layout shared by the 2.4.2.0 and 2.4.2.2 bundles.
     $replacements = @(
         @(
             'r={...e.primitives(["defaultFilters"])},',
@@ -286,7 +287,7 @@ if ($sourceHash -in @('81BA2BAF167F428204E161E6CC058D657D60CA048CBE687641C6910F4
         )
     )
 }
-if ($sourceHash -eq 'C0B7F2581C60D1E0E0344ED9BE286B11259A6A9652340B793E86BD18CD0D7AF0') {
+if ($sourceHash -in @('C0B7F2581C60D1E0E0344ED9BE286B11259A6A9652340B793E86BD18CD0D7AF0', 'D75F3FC38CD6310805B424136D497F61871E06B2C3781181CD9E032076594FC7')) {
     $renames = @(
         @('Lr(a,Br', 'Dr(a,Rr'),
         @('Lr(nationIndex,Br', 'Dr(nationIndex,Rr'),
@@ -306,6 +307,25 @@ if ($sourceHash -eq 'C0B7F2581C60D1E0E0344ED9BE286B11259A6A9652340B793E86BD18CD0
             $replacement[1] = $replacement[1].Replace($rename[0], $rename[1])
         }
     }
+}
+if ($sourceHash -eq 'D75F3FC38CD6310805B424136D497F61871E06B2C3781181CD9E032076594FC7') {
+    # The 2.4.2.2 rebuild changed these anchors while retaining the same HCC behavior.
+    $replacements[2] = @(
+        'h=cs.shallow(()=>{const t=e.filters.model.computes.nationToIndex();return es(e.myVehicles.model.getAll(),(e,a)=>Dr(t,Rr,e,a))})',
+        'h=cs.shallow(()=>{const nationIndex=e.filters.model.computes.nationToIndex(),hcc=(()=>{try{return JSON.parse(e.filters.model.hccSortJson.get()||"{}")}catch(e){return{}}})(),values=hcc.values||{},allowed=new Set((hcc.allowed||[]).map(e=>String(e)));return es(e.myVehicles.model.getAll().filter(e=>!hcc.filtered||allowed.has(String(e.id))||allowed.has(String(e.inventoryId))),(e,a)=>{const t=values[String(e.id)]||values[e.id]||values[String(e.inventoryId)]||values[e.inventoryId]||[],s=values[String(a.id)]||values[a.id]||values[String(a.inventoryId)]||values[a.inventoryId]||[];for(let e=0;e<Math.max(t.length,s.length);e++){const a=Number(t[e]??0),n=Number(s[e]??0);if(a!==n)return a<n?-1:1}return Dr(nationIndex,Rr,e,a)})})'
+    )
+    $replacements[3] = @(
+        'i=(n?l(n.list):p()).filter(a=>!1!==r.has(a.id)&&(!!Pr(t,a,e.requires.statistic.model.get(a.id))&&Er(s,a)));H(()=>a.set(i))',
+        'i=(n?l(n.list):p()).filter(a=>!1!==r.has(a.id)&&(!!Pr(t,a,e.requires.statistic.model.get(a.id))&&Er(s,a)));const hcc=(()=>{try{return JSON.parse(e.requires.filters.model.hccSortJson.get()||"{}")}catch(e){return{}}})(),hccValues=hcc.values||{},hccAllowed=new Set((hcc.allowed||[]).map(e=>String(e)));hcc.filtered&&i.splice(0,i.length,...i.filter(e=>hccAllowed.has(String(e.id))||hccAllowed.has(String(e.inventoryId)))),i.sort((e,t)=>{const a=hccValues[String(e.id)]||hccValues[e.id]||hccValues[String(e.inventoryId)]||hccValues[e.inventoryId]||[],s=hccValues[String(t.id)]||hccValues[t.id]||hccValues[String(t.inventoryId)]||hccValues[t.inventoryId]||[],n=Math.max(a.length,s.length);for(let e=0;e<n;e++){const t=Number(a[e]??0),n=Number(s[e]??0);if(t!==n)return t<n?-1:1}return 0}),H(()=>a.set(i))'
+    )
+    $replacements[14] = @(
+        'classNames:{base:Es(uy,x&&my),element:Es(py,t&&_y)}',
+        'classNames:{base:Es(uy,x&&my),element:Es(py,t&&_y,3===_&&"hcc-native-carousel--3",4===_&&"hcc-native-carousel--4")}'
+    )
+    $replacements[15] = @(
+        'className:Es(Hq,2===s&&qq)',
+        'className:Es(Hq,2===s&&qq,3===s&&"hcc-native-carousel-page--3",4===s&&"hcc-native-carousel-page--4")'
+    )
 }
 foreach ($replacement in $replacements) {
     $from = $replacement[0]

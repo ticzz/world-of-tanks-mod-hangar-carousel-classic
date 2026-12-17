@@ -149,6 +149,62 @@ class InventoryLifecycleTests(unittest.TestCase):
         self.assertEqual(self.ns['_get_type_index'](vehicles[0]), 2)
         self.assertEqual(self.ns['_get_type_index'](vehicles[1]), 0)
 
+    def test_sorting_sync_preserves_hierarchy_and_other_msa_settings(self):
+        names = ('_normalize_sort_criterion', '_normalize_sort_criteria',
+                 '_default_sorting_criteria', '_get_configured_sorting_criteria',
+                 '_coerce_criteria_sequence', '_infer_descending',
+                 '_set_sorting_criteria', '_update_msa_settings',
+                 '_sync_msa_sort_settings')
+        constants = ('SORT_CRITERIA_ORDER', 'SORT_CRITERION_ALIASES',
+                     'SORT_DEFAULT_CRITERIA')
+        nodes = [node for node in self.tree.body
+                 if (isinstance(node, ast.FunctionDef) and node.name in names) or
+                 (isinstance(node, ast.Assign) and any(
+                     isinstance(target, ast.Name) and target.id in constants
+                     for target in node.targets))]
+        self.assertEqual(len(nodes), len(names) + len(constants))
+        exec compile(ast.Module(body=nodes), self.source, 'exec') in self.ns
+        self.ns['CONFIG']['sorting']['sorting_criteria'] = []
+        self.ns.update({
+            'MSA_SYNCING': False,
+            'MSA_SETTINGS': {'sortingCriteria': '', 'filter_not_ready': True},
+            '_save_config': lambda: None,
+            '_save_runtime': lambda: None,
+            '_sync_sort_property': lambda: None,
+            '_refresh_models_lightweight': lambda reason: None,
+        })
+        calls = []
+        namespace = self.ns
+
+        class Api(object):
+            def updateModSettings(self, linkage, settings):
+                calls.append((linkage, dict(settings)))
+                namespace['_on_settings_changed'](linkage, settings)
+
+        self.ns['MSA_API'] = Api()
+        self.ns['_set_sorting_criteria'](['nation', 'type', '-level'])
+        self.assertEqual(calls[-1][1], {
+            'sortingCriteria': 'nation, type, -level', 'filter_not_ready': True})
+        self.assertEqual(self.ns['_get_configured_sorting_criteria'](),
+                         ['nation', 'type', '-level'])
+        self.assertFalse(self.ns['MSA_SYNCING'])
+        self.ns.update({
+            '_apply_msa_filter_settings': lambda settings: None,
+            '_set_nations_order': lambda values: None,
+            '_set_types_order': lambda values: None,
+            '_set_carousel_rows': lambda rows, refresh: None,
+        })
+        self.ns['_on_settings_changed'](self.ns['MOD_LINKAGE_ID'], {
+            'enabled': True, 'sortingCriteria': '-level, type, nation',
+            'filter_not_ready': True})
+        self.assertEqual(self.ns['_get_configured_sorting_criteria'](),
+                         ['-level', 'type', 'nation'])
+        self.assertEqual(len(calls), 1, 'MSA-originated changes must not echo back')
+        self.ns['_set_sorting_criteria']([])
+        self.assertEqual(calls[-1][1]['sortingCriteria'], '')
+        self.assertEqual(self.ns['_get_configured_sorting_criteria'](), [])
+        self.assertEqual(len(calls), 2)
+
     def test_custom_nation_and_type_orders_precede_default_remainder(self):
         self.ns['CONFIG']['sorting'].update(
             nations_order=['italy', 'ussr'], types_order=['SPG', 'lightTank'])

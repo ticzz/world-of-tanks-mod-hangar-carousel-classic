@@ -50,7 +50,7 @@ try:
 except Exception:
     carousel_filter_module = None
 MOD_ID = 'mod_hangar_carousel_classic'
-MOD_VERSION = '1.0.31'
+MOD_VERSION = '1.0.32'
 MOD_LINKAGE_ID = 'mod_hangar.carousel.classic'
 PLAYLIST_ID_PREFIX = 'mhcc_'
 PREFERENCES_DIR = getPreferencesDirPath()
@@ -85,7 +85,8 @@ NATIVE_RESOURCE_HASHES = (
          ('0F70F90D3ED8154F46BAE0C02D13497C8CC2134035205B2D9FD1DC5EF511DF47',
           'BC947B3D9EE261181F8903AFC297F34451F5A0328875F92DDA3F5C3FFDC044DC',
           '81BA2BAF167F428204E161E6CC058D657D60CA048CBE687641C6910F4F286250',
-          'C0B7F2581C60D1E0E0344ED9BE286B11259A6A9652340B793E86BD18CD0D7AF0'))
+          'C0B7F2581C60D1E0E0344ED9BE286B11259A6A9652340B793E86BD18CD0D7AF0',
+          'D75F3FC38CD6310805B424136D497F61871E06B2C3781181CD9E032076594FC7'))
     ),
     (
         ('res/packages/gui-part4.pkg', 'gui/gameface/_dist/production/mono/hangar/views/vehicle_tooltip/vehicle_tooltip.html/bundle.js',
@@ -97,7 +98,8 @@ NATIVE_RESOURCE_HASHES = (
         ('res/packages/gui-part1.pkg', 'gui/gameface/_dist/production/mono/hangar/vehicle_tooltip/bundle.js',
          ('53726CCCEC189A582835F16381DA5A47529A899EFAE96A562350085CF3649AE9',
           '3431D4C5026652F6C47766334291CF58203396D506141863CEC035CBB42F98E6',
-          'F5F1322CD7FA9D453E1128D129D621B34ABD352EA8DC097F6A3579A8A3383350'))
+          'F5F1322CD7FA9D453E1128D129D621B34ABD352EA8DC097F6A3579A8A3383350',
+          'D4582D87C8E8D38CD044CAD9C242626845CE8D7E5EA8061F5C1F8F7383CAB360'))
     ),
     (
         ('res/packages/gui-part2.pkg', 'gui/gameface/_dist/production/mono/hangar/vehicle_tooltip/vehicle_tooltip.css',
@@ -1815,6 +1817,7 @@ def _set_sorting_criteria(criteria, descending=None):
     RUNTIME_STATE["sortDescending"] = target_descending
     _save_config()
     _save_runtime()
+    _sync_msa_sort_settings()
     _sync_sort_property()
     _refresh_models_lightweight("sorting criteria changed")
     LOGGER.info("Carousel sorting criteria changed to: %s (descending=%s)", ", ".join(normalized), target_descending)
@@ -1874,6 +1877,7 @@ def _set_sorting(mode, descending=None):
         CONFIG.setdefault('sorting', {})['sorting_criteria'] = _normalize_sort_criteria(criteria)
     _save_config()
     _save_runtime()
+    _sync_msa_sort_settings()
     _sync_sort_property()
     _refresh_models_lightweight('carousel sorting changed')
 
@@ -2015,16 +2019,15 @@ def _set_filter_state(filter_id):
     LOGGER.info('Filter state toggled for %s; active filters: %s', filter_id, sorted(active_snapshot))
 
 
-def _sync_msa_filter_settings():
-    """Persist HCC filter changes to MSA without reloading an open settings window."""
+def _update_msa_settings(changes):
+    """Synchronize HCC changes without reloading an open settings window."""
     global MSA_SYNCING
     if MSA_API is None or not MSA_SETTINGS or MSA_SYNCING:
         return
     update_settings = dict(MSA_SETTINGS)
-    for filter_id in FILTER_ORDER:
-        if filter_id == 'all':
-            continue
-        update_settings['filter_%s' % filter_id] = filter_id in ACTIVE_FILTERS
+    update_settings.update(changes)
+    if update_settings == MSA_SETTINGS:
+        return
     try:
         update_method = getattr(MSA_API, 'updateModSettings', None)
         if callable(update_method):
@@ -2032,10 +2035,23 @@ def _sync_msa_filter_settings():
             update_method(MOD_LINKAGE_ID, update_settings)
             MSA_SETTINGS.clear()
             MSA_SETTINGS.update(update_settings)
+        else:
+            LOGGER.warning('ModsSettingsAPI does not support settings synchronization')
     except Exception:
-        LOGGER.exception('Unable to synchronize HCC filters to ModsSettingsAPI')
+        LOGGER.exception('Unable to synchronize HCC settings to ModsSettingsAPI')
     finally:
         MSA_SYNCING = False
+
+
+def _sync_msa_filter_settings():
+    _update_msa_settings({
+        'filter_%s' % filter_id: filter_id in ACTIVE_FILTERS
+        for filter_id in FILTER_ORDER if filter_id != 'all'
+    })
+
+
+def _sync_msa_sort_settings():
+    _update_msa_settings({'sortingCriteria': ', '.join(_get_configured_sorting_criteria())})
 
 
 def _apply_msa_filter_settings(settings):
@@ -2662,7 +2678,7 @@ SETTINGS_TEXT = {'en': {'display': u'Carousel and cards',
     'filterCrewNotMaxed': u'Crew not fully trained',
     'filterCrewNotMaxedTooltip': u'Show only vehicles whose currently assigned crew is not fully trained for that vehicle, according to the client crew state.',
     'sorting': u'Sorting',
-    'sortingTooltip': u'Enable or disable HCC sorting. The buttons in the HCC panel set one sorting rule at a time. Use the MSA Sort criteria field below to configure multiple rules as a hierarchy.',
+    'sortingTooltip': u'Enable or disable HCC sorting. The HCC panel and MSA Sort criteria field configure the same sorting hierarchy.',
     'cardStatsFields': u'Card statistics fields',
     'native': u'Already provided by the client: Premium, Elite, rented/temporary, daily bonus and Battle Pass points available.',
     'enabled': u'Enable Hangar Carousel Classic',
@@ -2674,7 +2690,7 @@ SETTINGS_TEXT = {'en': {'display': u'Carousel and cards',
     'rowsTooltip': u'Choose the number of vehicle rows. Automatic mode adapts the row count to the number of matching vehicles.',
     'auto': u'Automatic',
     'sortingCriteria': u'Sort criteria',
-    'sortingCriteriaTooltip': u'Configure multiple sorting rules as a hierarchy. The first value is primary, followed by tie-breakers. HCC panel buttons set one rule at a time. Nation and type criteria use the custom order below, followed by the default order for unlisted values. Supported values: nation, type, level, maxBattleTier, premium, battles, winRate, markOfMastery, averageDamage, alphaDamage, marksOnGun, battlePassPoints, lastPlayed. Prefix a value with - to reverse its order (examples: -averageDamage, -alphaDamage).',
+    'sortingCriteriaTooltip': u'Configure multiple sorting rules as a hierarchy. The first value is primary, followed by tie-breakers. In the HCC panel, the first activated rule has highest priority. Nation and type criteria use the custom order below, followed by the default order for unlisted values. Supported values: nation, type, level, maxBattleTier, premium, battles, winRate, markOfMastery, averageDamage, alphaDamage, marksOnGun, battlePassPoints, lastPlayed. Prefix a value with - to reverse its order (examples: -averageDamage, -alphaDamage).',
     'nationsOrder': u'Nation order',
     'nationsOrderTooltip': u'Optional comma-separated nation priority. Entered nations are sorted first in this order; all others follow the default WoT order.',
     'typesOrder': u'Type order',
@@ -2770,7 +2786,7 @@ def _register_settings():
         card_stat_fields = card_stats.get('fields', [])
         
         # Format for display in UI (join with commas)
-        criteria_str = ', '.join(sorting_criteria) if sorting_criteria else ', '.join(_default_sorting_criteria())
+        criteria_str = ', '.join(sorting_criteria)
         nations_str = ', '.join(nations_order) if nations_order else ''
         types_str = ', '.join(types_order) if types_order else ''
         
@@ -2835,6 +2851,7 @@ def _register_settings():
         saved_settings = g_mods_settings_api.getModSettings(MOD_LINKAGE_ID, template)
         if isinstance(saved_settings, dict):
             MSA_SETTINGS = dict(saved_settings)
+            _sync_msa_sort_settings()
         SETTINGS_REGISTERED = True
         LOGGER.info('ModsSettingsAPI integration registered (sorting + 4 HCC filters)')
     except Exception:

@@ -523,7 +523,7 @@ function renderNativeFilterPanel() {
         const descending = Boolean(state.sorting.descending);
         const nextCriteria = active
           ? activeCriteria.filter((criterion) => sortCriterionName(criterion) !== mode)
-          : [`${descending && mode !== "nation" && mode !== "type" ? "-" : ""}${mode}`, ...activeCriteria.filter((criterion) => sortCriterionName(criterion) !== mode)];
+          : [...activeCriteria, `${descending && mode !== "nation" && mode !== "type" ? "-" : ""}${mode}`];
         const payloadCriteria = nextCriteria;
         callCommand("onSetSorting", {
           mode: payloadCriteria.length ? sortCriterionName(payloadCriteria[0]) : "default",
