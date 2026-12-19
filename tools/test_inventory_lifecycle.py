@@ -149,6 +149,86 @@ class InventoryLifecycleTests(unittest.TestCase):
         self.assertEqual(self.ns['_get_type_index'](vehicles[0]), 2)
         self.assertEqual(self.ns['_get_type_index'](vehicles[1]), 0)
 
+    def test_card_stat_label_mode_defaults_and_settings_updates(self):
+        normalize = self.ns['_normalized_card_stats_config']
+        self.assertEqual(normalize({})['labelMode'], 'text')
+        self.assertEqual(normalize({'labelMode': 'icons'})['labelMode'], 'icons')
+        self.assertEqual(normalize({'labelMode': 'invalid'})['labelMode'], 'text')
+        self.ns['CONFIG']['enabled'] = True
+        self.ns.update({
+            '_save_config': lambda: None,
+            '_apply_msa_filter_settings': lambda settings: None,
+            '_set_sorting_criteria': lambda criteria: None,
+            '_set_nations_order': lambda values: None,
+            '_set_types_order': lambda values: None,
+            '_set_carousel_rows': lambda rows, refresh: None,
+            '_refresh_models_lightweight': lambda reason: None,
+        })
+        callback = self.ns['_on_settings_changed']
+        callback(self.ns['MOD_LINKAGE_ID'], {'enabled': True, 'cardStatsLabelMode': 1})
+        self.assertEqual(self.ns['CONFIG']['cardStats']['labelMode'], 'icons')
+        callback(self.ns['MOD_LINKAGE_ID'], {'enabled': True, 'cardStatsLabelMode': 0})
+        self.assertEqual(self.ns['CONFIG']['cardStats']['labelMode'], 'text')
+
+    def test_new_card_stat_control_preserves_previous_msa_settings(self):
+        names = ('_register_settings', '_update_msa_settings', '_sync_msa_sort_settings')
+        nodes = [node for node in self.tree.body
+                 if isinstance(node, ast.FunctionDef) and node.name in names]
+        nodes += [node for node in self.tree.body if isinstance(node, ast.Assign) and any(
+            isinstance(target, ast.Name) and target.id == 'SETTINGS_TEXT'
+            for target in node.targets)]
+        self.assertEqual(len(nodes), len(names) + 1)
+        exec compile(ast.Module(body=nodes), self.source, 'exec') in self.ns
+        namespace = self.ns
+
+        class Templates(object):
+            def __getattr__(self, name):
+                def create(*args, **kwargs):
+                    return (name, args, kwargs)
+                return create
+
+        class Api(object):
+            def __init__(self):
+                self.settings = {'enabled': True, 'minimumBattles': 42,
+                                 'sortingCriteria': 'nation', 'showBattles': False}
+                self.version = 7
+                self.template = None
+
+            def getModSettings(self, linkage, template):
+                if template['settingsVersion'] > self.version:
+                    return None
+                return dict(self.settings)
+
+            def setModTemplate(self, linkage, template, callback):
+                self.template = template
+                self.version = template['settingsVersion']
+                self.settings = {'enabled': True, 'minimumBattles': 1, 'showBattles': True,
+                                 'sortingCriteria': 'nation', 'cardStatsLabelMode': 1}
+
+            def updateModSettings(self, linkage, settings):
+                self.settings = dict(settings)
+                namespace['_on_settings_changed'](linkage, settings)
+
+        api = Api()
+        self.ns.update({
+            'SETTINGS_REGISTERED': False, 'MSA_API': None, 'MSA_SETTINGS': {},
+            'MSA_SYNCING': False, 'MSA_CALLBACK_REGISTERED': False,
+            'SETTINGS_REGISTRATION_STATE': {'tries': 0},
+            '_resolve_mods_settings_api': lambda: (api, Templates()),
+            '_settings_tooltip': lambda title, tooltip: tooltip,
+            '_get_configured_sorting_criteria': lambda: ['nation'],
+            '_carousel_rows': lambda: 2,
+            '_schedule_settings_registration': lambda: self.fail('unexpected retry'),
+            'ACTIVE_FILTERS': set(),
+        })
+        self.ns['CONFIG']['cardStats']['labelMode'] = 'icons'
+        self.ns['_register_settings']()
+        self.assertEqual(api.version, 8)
+        self.assertEqual(api.settings['minimumBattles'], 42)
+        self.assertFalse(api.settings['showBattles'])
+        self.assertEqual(api.settings['cardStatsLabelMode'], 1)
+        self.assertTrue(self.ns['SETTINGS_REGISTERED'])
+
     def test_sorting_sync_preserves_hierarchy_and_other_msa_settings(self):
         names = ('_normalize_sort_criterion', '_normalize_sort_criteria',
                  '_default_sorting_criteria', '_get_configured_sorting_criteria',

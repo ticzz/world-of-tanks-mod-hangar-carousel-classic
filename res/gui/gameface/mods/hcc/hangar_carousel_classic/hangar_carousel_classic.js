@@ -75,6 +75,16 @@ const SORT_DIRECTION_ICONS = {
 
 const FILTER_SVG_NS = "http://www.w3.org/2000/svg";
 
+const CARD_STAT_ICONS = {
+  battles: "stat_battles.png",
+  winRate: "stat_wins.png",
+  averageDamage: "stat_damage.png",
+  alphaDamage: '<circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
+  mastery: '<path d="M12 3l7 3v5c0 4-3 8-7 10-4-2-7-6-7-10V6z"/><path d="M8.5 13l2.2 2.2 4.8-5"/>',
+  marksOnGun: "stat_marks.png"
+};
+const CARD_STAT_ICON_ROOT = "coui://gui/gameface/mods/hcc/hangar_carousel_classic/";
+
 const FILTER_ICONS = {
   all: '<path d="M4 6h16M4 12h16M4 18h16"/>',
   more_credits: '<path d="M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 1.7 2.6 4.5 3 4.5 1.3 4.5 3-2 3-4.5 3-4.5-1.3-4.5-3"/>',
@@ -263,31 +273,32 @@ function statRows(stats) {
   const fields = state.statsConfig?.fields || [];
   const items = [];
   if (fields.includes("battles")) {
-    items.push({ classes: ["battles"], text: `${labels().stat_battles} ${formatCompact(stats.battles)}` });
+    items.push({ key: "battles", classes: ["battles"], text: `${labels().stat_battles} ${formatCompact(stats.battles)}`, value: formatCompact(stats.battles) });
   }
   if (fields.includes("winRate")) {
     const winRate = Number(stats.winRate || 0);
     items.push({
       classes: ["win-rate"],
-      text: `${labels().stat_win_rate} ${winRate.toFixed(1)}%`
+      key: "winRate", text: `${labels().stat_win_rate} ${winRate.toFixed(1)}%`, value: `${winRate.toFixed(1)}%`
     });
   }
   if (fields.includes("averageDamage")) {
-    items.push({ classes: ["damage"], text: `${labels().stat_damage} ${formatCompact(stats.averageDamage)}` });
+    items.push({ key: "averageDamage", classes: ["damage"], text: `${labels().stat_damage} ${formatCompact(stats.averageDamage)}`, value: formatCompact(stats.averageDamage) });
   }
   if (fields.includes("alphaDamage")) {
-    items.push({ classes: ["alpha-damage"], text: `${labels().stat_alpha_damage} ${formatCompact(stats.alphaDamage)}` });
+    items.push({ key: "alphaDamage", classes: ["alpha-damage"], text: `${labels().stat_alpha_damage} ${formatCompact(stats.alphaDamage)}`, value: formatCompact(stats.alphaDamage) });
   }
   if (fields.includes("mastery")) {
     const mastery = Number(stats.mastery || 0);
-    items.push({ classes: ["mastery", `mastery-${mastery}`], text: masteryLabel(mastery) });
+    items.push({ key: "mastery", classes: ["mastery", `mastery-${mastery}`], text: masteryLabel(mastery),
+      value: mastery >= 4 ? "ACE" : String(mastery === 1 ? 3 : mastery === 3 ? 1 : mastery) });
   }
   if (fields.includes("marksOnGun")) {
     const marks = Number(stats.marksOnGun || 0);
     const level = marksLevel(stats);
     const classes = ["marks"];
     if (level > 0) classes.push(`marks-${level}`);
-    items.push({ classes, text: `${labels().stat_marks} ${marks.toFixed(2)}%` });
+    items.push({ key: "marksOnGun", classes, text: `${labels().stat_marks} ${marks.toFixed(2)}%`, value: `${marks.toFixed(2)}%` });
   }
 
   const rows = [];
@@ -337,7 +348,8 @@ function renderCardStats() {
     }
 
     const rows = statRows(stats);
-    const signature = JSON.stringify(rows);
+    const iconMode = state.statsConfig?.labelMode === "icons";
+    const signature = JSON.stringify([iconMode, rows]);
     if (overlay.dataset.signature !== signature) {
       overlay.dataset.signature = signature;
       overlay.innerHTML = "";
@@ -347,7 +359,28 @@ function renderCardStats() {
         items.forEach((item) => {
           const value = document.createElement("span");
           value.className = `hcc-card-stat ${item.classes.map((name) => `hcc-card-stat--${name}`).join(" ")}`;
-          value.textContent = item.text;
+          if (iconMode) {
+            value.classList.add("hcc-card-stat--icon");
+            const iconSource = CARD_STAT_ICONS[item.key];
+            const icon = iconSource.endsWith(".png")
+              ? document.createElement("img") : document.createElementNS(FILTER_SVG_NS, "svg");
+            icon.setAttribute("class", "hcc-card-stat-icon");
+            icon.setAttribute("aria-hidden", "true");
+            if (iconSource.endsWith(".png")) {
+              icon.setAttribute("src", CARD_STAT_ICON_ROOT + iconSource);
+              icon.onerror = () => console.error(`[mod_hangar_carousel_classic] Missing card statistic icon: ${iconSource}`);
+            } else {
+              icon.setAttribute("viewBox", "0 0 24 24");
+              icon.innerHTML = iconSource;
+            }
+            value.setAttribute("aria-label", item.text);
+            value.appendChild(icon);
+            const statValue = document.createElement("span");
+            statValue.textContent = item.value;
+            value.appendChild(statValue);
+          } else {
+            value.textContent = item.text;
+          }
           line.appendChild(value);
         });
         overlay.appendChild(line);

@@ -1,6 +1,6 @@
 # Hangar Carousel Classic – Technical Details
 
-This document describes the architecture, features, configuration, and packaging of **Hangar Carousel Classic (HCC) 1.0.32**, targeting WoT 2.4.2.2. It complements the [installation guide](./INSTALLATION.md).
+This document describes the architecture, features, configuration, and packaging of **Hangar Carousel Classic (HCC) 1.0.33**, targeting WoT 2.4.2.2. It complements the [installation guide](./INSTALLATION.md).
 
 ## Overview
 
@@ -81,6 +81,8 @@ Vehicle cards can display these statistics:
 
 Statistics can be enabled or disabled globally. A minimum battle count controls which vehicles receive a statistics overlay, and the displayed fields can be selected. The tooltip extension is integrated into the native vehicle tooltip.
 
+The optional ModsSettingsAPI dialog can show statistic labels as text or icons. Battles, win rate, average damage, and Marks of Excellence use the shipped PNG icons; alpha damage and mastery use inline SVG icons.
+
 ### Action cards
 
 HCC can optionally hide the native action cards at the end of the carousel for buying a vehicle, buying a garage slot, and restoring a vehicle. These options only affect the visibility of those cells.
@@ -130,10 +132,10 @@ Example local build, validation, and explicit installation of the generated WOTM
 
 ```powershell
 .\tools\build.ps1
-.\tools\validate.ps1 -PackagePath .\dist\mod_hangar_carousel_classic_1.0.32.wotmod
+.\tools\validate.ps1 -PackagePath .\dist\mod_hangar_carousel_classic_1.0.33.wotmod
 .\tools\install.ps1 `
   -GameRoot "C:\Path\To\World_of_Tanks_EU" `
-  -PackagePath ".\dist\mod_hangar_carousel_classic_1.0.32.wotmod"
+  -PackagePath ".\dist\mod_hangar_carousel_classic_1.0.33.wotmod"
 ```
 Note: You need to change the GameRoot to the path used on your machine, like `C:\World_of_Tanks_EU` or wherever your game is installed.
 
@@ -155,5 +157,5 @@ Alternatively, pass `-Install` to install directly after a successful build. The
 - Build: [`tools/build.ps1`](../tools/build.ps1)
 - Package validation: [`tools/validate.ps1`](../tools/validate.ps1)
 - Installer: [`tools/install.ps1`](../tools/install.ps1)
-- Current source changes: [`RELEASE_NOTES_1.0.32.md`](./RELEASE_NOTES_1.0.32.md)
-- Previous published release: [`RELEASE_NOTES_1.0.31.md`](./RELEASE_NOTES_1.0.31.md)
+- Current source changes: [`RELEASE_NOTES_1.0.33.md`](./RELEASE_NOTES_1.0.33.md)
+- Previous published release: [`RELEASE_NOTES_1.0.32.md`](./RELEASE_NOTES_1.0.32.md)

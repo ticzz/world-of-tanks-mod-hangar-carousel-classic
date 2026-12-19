@@ -350,6 +350,28 @@
   margin-right: 0;
 }
 
+.hcc-card-stat--icon {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.hcc-card-stat-icon {
+  display: block;
+  flex: 0 0 12rem;
+  width: 12rem;
+  height: 12rem;
+  margin-right: 2rem;
+}
+
+svg.hcc-card-stat-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .hcc-card-stat--battles {
   color: #e8e4dc;
 }

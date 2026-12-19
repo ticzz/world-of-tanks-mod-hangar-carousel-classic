@@ -146,6 +146,10 @@ Copy-Item -LiteralPath (Join-Path $repo 'res\gui\gameface\mods\hcc\hangar_carous
     -Destination (Join-Path $stage 'res\gui\gameface\mods\hcc\hangar_carousel_classic\hangar_carousel_classic.css')
 Copy-Item -LiteralPath (Join-Path $repo 'res\gui\gameface\mods\hcc\hangar_carousel_classic\hangar_carousel_classic.tooltip.css') `
     -Destination (Join-Path $stage 'res\gui\gameface\mods\hcc\hangar_carousel_classic\hangar_carousel_classic.tooltip.css')
+foreach ($icon in @('stat_battles.png', 'stat_wins.png', 'stat_damage.png', 'stat_marks.png')) {
+    Copy-Item -LiteralPath (Join-Path $repo "res\gui\gameface\mods\hcc\hangar_carousel_classic\$icon") `
+        -Destination (Join-Path $stage "res\gui\gameface\mods\hcc\hangar_carousel_classic\$icon")
+}
 & (Join-Path $PSScriptRoot 'patch-native-carousel.ps1') `
     -GameRoot $GameRoot `
     -OutputPath $mainBundleOutput

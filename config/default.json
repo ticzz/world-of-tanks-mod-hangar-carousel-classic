@@ -15,7 +15,8 @@
   "cardStats": {
     "enabled": true,
     "fields": ["battles", "winRate", "averageDamage", "alphaDamage", "mastery", "marksOnGun"],
-    "minimumBattles": 1
+    "minimumBattles": 1,
+    "labelMode": "text"
   },
   "sorting": {
     "enabled": true,

@@ -124,7 +124,8 @@ DEFAULT_CONFIG = {'schemaVersion': 5,
                           'alphaDamage',
                           'mastery',
                           'marksOnGun'],
-               'minimumBattles': 1},
+               'minimumBattles': 1,
+               'labelMode': 'text'},
  'sorting': {'enabled': True,
              'nations_order': [],
              'types_order': [],
@@ -1558,6 +1559,8 @@ def _normalized_card_stats_config(raw_stats_config):
             seen.add(field)
     stats_config['fields'] = normalized_fields
     stats_config['enabled'] = bool(stats_config.get('enabled', True))
+    if stats_config.get('labelMode') not in ('text', 'icons'):
+        stats_config['labelMode'] = 'text'
     try:
         stats_config['minimumBattles'] = max(0, int(stats_config.get('minimumBattles', 1)))
     except Exception:
@@ -2684,6 +2687,8 @@ SETTINGS_TEXT = {'en': {'display': u'Carousel and cards',
     'enabled': u'Enable Hangar Carousel Classic',
     'cardStats': u'Show statistics on vehicle cards',
     'cardStatsTooltip': u'Enable or disable the statistics overlay on vehicle cards. The fields below control which values are shown.',
+    'cardStatsLabelMode': u'Card statistic labels',
+    'cardStatsLabelModeTooltip': u'Display statistic categories as text or icons on vehicle cards.',
     'minBattles': u'Minimum battles for card statistics',
     'minBattlesTooltip': u'Only vehicles with at least this many battles receive a card-statistics overlay.',
     'rows': u'Carousel rows',
@@ -2796,6 +2801,9 @@ def _register_settings():
                                   tooltip=_settings_tooltip(text['cardStats'], text['cardStatsTooltip'])),
          templates.createNumericStepper(text['minBattles'], 'minimumBattles', int(card_stats.get('minimumBattles', 1)), 0, 1000, 1,
                                         manual=True, tooltip=_settings_tooltip(text['minBattles'], text['minBattlesTooltip'])),
+         templates.createDropdown(text['cardStatsLabelMode'], 'cardStatsLabelMode', [u'Text', u'Icons'],
+                                  1 if card_stats['labelMode'] == 'icons' else 0,
+                                  tooltip=_settings_tooltip(text['cardStatsLabelMode'], text['cardStatsLabelModeTooltip'])),
          templates.createLabel(text['cardStatsFields']),
          templates.createCheckbox(u'Battles', 'showBattles', 'battles' in card_stat_fields),
          templates.createCheckbox(u'Win rate', 'showWinRate', 'winRate' in card_stat_fields),
@@ -2840,17 +2848,24 @@ def _register_settings():
                                   tooltip=_settings_tooltip(text['hideRestoreTank'], text['hideRestoreTankTooltip']))]
         
         template = {'modDisplayName': u'Hangar Carousel Classic',
-         'settingsVersion': 7,
+         'settingsVersion': 8,
          'enabled': bool(CONFIG.get('enabled', True)),
          'column1': column1,
          'column2': column2}
         # MSA owns this callback and removes it on module unload. Keep it active
         # while disabled through MSA so the same control can re-enable HCC.
+        previous_template = dict(template, settingsVersion=7)
+        previous_settings = g_mods_settings_api.getModSettings(MOD_LINKAGE_ID, previous_template)
         MSA_CALLBACK_REGISTERED = _set_mods_settings_template(g_mods_settings_api, template)
         MSA_API = g_mods_settings_api
         saved_settings = g_mods_settings_api.getModSettings(MOD_LINKAGE_ID, template)
         if isinstance(saved_settings, dict):
             MSA_SETTINGS = dict(saved_settings)
+            if isinstance(previous_settings, dict):
+                _update_msa_settings({
+                    key: value for key, value in previous_settings.items()
+                    if key in MSA_SETTINGS and key != 'cardStatsLabelMode'
+                })
             _sync_msa_sort_settings()
         SETTINGS_REGISTERED = True
         LOGGER.info('ModsSettingsAPI integration registered (sorting + 4 HCC filters)')
@@ -2890,6 +2905,11 @@ def _on_settings_changed(linkage, settings):
         if card_stats is not None:
             card_stats['enabled'] = bool(settings.get('cardStatsEnabled', True))
             card_stats['minimumBattles'] = max(0, int(settings.get('minimumBattles', 1)))
+            label_mode = settings.get('cardStatsLabelMode', 1 if card_stats.get('labelMode') == 'icons' else 0)
+            if label_mode not in (0, 1):
+                LOGGER.warning('Invalid card statistic label mode: %r', label_mode)
+            else:
+                card_stats['labelMode'] = 'icons' if label_mode == 1 else 'text'
             field_settings = (
                 ('battles', 'showBattles'),
                 ('winRate', 'showWinRate'),
