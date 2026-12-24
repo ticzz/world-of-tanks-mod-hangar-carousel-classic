@@ -26,7 +26,7 @@ Classic-style hangar carousel for World of Tanks 2.x with native Gameface integr
 ## How to Install (using .wotmod only)
 
 - See the complete [installation guide](docs/INSTALLATION.md).
-- Download [v1.0.33](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/tag/v1.0.33) for WoT 2.4.2.2. Remove older HCC WOTMOD files before installing.
+- Download [v1.0.34](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/tag/v1.0.34) for WoT 2.4.2.2. Remove older HCC WOTMOD files before installing.
 - Copy the `.wotmod` file into your World of Tanks client's mods directory. 
 For instance, you might place it in a path like `G:/Games/World_of_Tanks_EU/mods/2.4.2.2/`.
 - The standalone WOTMOD requires `net.openwg.gameface_1.2.2.wotmod` or newer in the same client mods folder. The full package already includes GameFace 1.2.2.
@@ -43,7 +43,7 @@ For instance, you might place it in a path like `G:/Games/World_of_Tanks_EU/mods
 
 ## Full Package Installation
 
-- The [v1.0.33 full package](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/download/v1.0.33/hangar_carousel_classic_1.0.33_full.zip) includes the carousel mod and GameFace 1.2.2 inside `mods/2.4.2.2/`. Extract it into the World of Tanks installation directory.
+- The [v1.0.34 full package](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/download/v1.0.34/hangar_carousel_classic_1.0.34_full.zip) includes the carousel mod and GameFace 1.2.2 inside `mods/2.4.2.2/`. Extract it into the World of Tanks installation directory.
 - Aslain's Mod Menu and ModsSettingsBridge are intentionally omitted; get or update them separately via [Aslain's WoT ModPack](https://aslain.com/index.php?/topic/13-download-%E2%98%85-world-of-tanks-%E2%98%85-modpack/).
 
 ## Build Locally
@@ -64,8 +64,8 @@ For instance, you might place it in a path like `G:/Games/World_of_Tanks_EU/mods
 ## Quick Links
 
 - Releases overview: [GitHub Releases](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases)
-- Standalone package: [mod_hangar_carousel_classic_1.0.33.wotmod](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/download/v1.0.33/mod_hangar_carousel_classic_1.0.33.wotmod)
-- Full package: [hangar_carousel_classic_1.0.33_full.zip](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/download/v1.0.33/hangar_carousel_classic_1.0.33_full.zip)
+- Standalone package: [mod_hangar_carousel_classic_1.0.34.wotmod](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/download/v1.0.34/mod_hangar_carousel_classic_1.0.34.wotmod)
+- Full package: [hangar_carousel_classic_1.0.34_full.zip](https://github.com/ticzz/world-of-tanks-mod-hangar-carousel-classic/releases/download/v1.0.34/hangar_carousel_classic_1.0.34_full.zip)
 - Full technical docs: [docs/TECHNICAL_DETAILS.md](docs/TECHNICAL_DETAILS.md)
 - Main mod source: [res/scripts/client/gui/mods/mod_hangar_carousel_classic.py](res/scripts/client/gui/mods/mod_hangar_carousel_classic.py)
 - Frontend assets: [res/gui/gameface/mods/hcc/hangar_carousel_classic](res/gui/gameface/mods/hcc/hangar_carousel_classic)
