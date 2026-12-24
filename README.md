@@ -16,8 +16,8 @@ Classic-style hangar carousel for World of Tanks 2.x with native Gameface integr
 - Carousel rows: manual 1-4 and auto mode.
 - Frontline (Epic Battles) hangar support through the shared native carousel components, including HCC filtering/sorting on Frontline's vehicle list and its separate three- and four-row layout patch.
 - Vehicle card stats: battles, win rate, average damage, alpha damage, mastery, marks on gun.
-- Since version 1.0.33, vehicle card statistic labels can be switched between text and icons in the optional Modsettings dialog.
-- Version 1.0.34 adds the text/icon switch to the native carousel filter panel and lets you customize the selected-card border color in either interface.
+- Vehicle card statistic labels can be switched between text and icons in the native carousel filter panel or the optional Modsettings dialog.
+- The selected-card border color can be customized in either interface.
 - Vanilla filters include bonus, favorite, elite, premium, and rented/temporary vehicles. HCC provides more-credits, incomplete-field-modifications, non-elite, not-ready, marks-incomplete, and crew-not-fully-trained filters. Active filters are combined with AND logic and immediately applied to the carousel.
 - Filtering, sorting, and card statistics can be enabled independently. The HCC panel and ModsSettingsAPI share the sorting hierarchy; the first activated or listed criterion has highest priority.
 - Advanced hierarchical sorting with optional reverse per criterion.
