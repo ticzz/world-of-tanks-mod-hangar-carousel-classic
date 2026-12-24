@@ -37,6 +37,13 @@ const LABELS = {
     carousel_rows_description: "Number of vehicle rows displayed in the hangar carousel.",
     carousel_auto: "Automatic rows",
     carousel_auto_description: "Uses native WoT rows for up to 16 matching vehicles, 3 rows for up to 24, and 4 above 24.",
+    card_labels: "Card statistic labels",
+    card_labels_text: "Text",
+    card_labels_icons: "Icons",
+    selection_border: "Selected vehicle border",
+    selection_border_custom: "Custom color",
+    selection_border_default: "Default",
+    selection_border_hex: "Hex color",
     ascending: "Ascending",
     descending: "Descending",
     refresh: "Refresh HCC data",
@@ -132,6 +139,8 @@ let engineListenerBound = false;
 let started = false;
 let ready = false;
 let disposed = false;
+let selectionBorderStyle = null;
+let colorDragCleanup = null;
 
 function setButtonGlyph(element, glyph, className) {
   while (element.firstChild) {
@@ -203,12 +212,18 @@ function scheduleRender() {
       if (root) root.classList.add("hcc-carousel-ready");
     }
     applyActionCardsVisibility();
+    applySelectionBorder();
     renderNativeFilterPanel();
     renderCardStats();
   });
 }
 
 function clearGlobalDecorations() {
+  if (colorDragCleanup) colorDragCleanup();
+  if (selectionBorderStyle) {
+    selectionBorderStyle.remove();
+    selectionBorderStyle = null;
+  }
   for (const root of [document.documentElement, document.body]) {
     if (!root) continue;
     root.classList.remove("hcc-carousel-ready");
@@ -220,6 +235,29 @@ function clearGlobalDecorations() {
   document.querySelectorAll(".hcc-card-stats-host").forEach((node) => {
     node.classList.remove("hcc-card-stats-host");
   });
+}
+
+function applySelectionBorder() {
+  const color = state.selectionBorder?.color;
+  if (!state.enabled || !state.selectionBorder?.enabled || !/^[0-9a-fA-F]{6}$/.test(color || "")) {
+    if (selectionBorderStyle) {
+      selectionBorderStyle.remove();
+      selectionBorderStyle = null;
+    }
+    return;
+  }
+  if (!selectionBorderStyle) {
+    if (!document.head) {
+      console.error("[mod_hangar_carousel_classic] Cannot apply selected vehicle border: document head is missing");
+      return;
+    }
+    selectionBorderStyle = document.createElement("style");
+    document.head.appendChild(selectionBorderStyle);
+  }
+  const card = '.hcc-carousel-ready [data-test-id^="vehicleCard-"][class*="Slot_base__selected_"]';
+  const border = '[class*="Slot_selected_"]';
+  const css = `${card} ${border} { border-color: #${color} !important; }`;
+  if (selectionBorderStyle.textContent !== css) selectionBorderStyle.textContent = css;
 }
 
 function applyActionCardsVisibility() {
@@ -456,6 +494,135 @@ function carouselRowButtonContent(rows) {
     `<span class="hcc-native-row-button-label" style="color:#fff!important">${automatic ? "A" : rows}</span>`;
 }
 
+function renderCardAppearance(parent) {
+  const command = (setting, value) => callCommand("onSetCardAppearance", { setting, value });
+  const button = (container, text, active, onClick) => {
+    const element = document.createElement("button");
+    element.type = "button";
+    element.className = "hcc-native-appearance-button";
+    if (active) element.classList.add("hcc-native-appearance-button--active");
+    element.textContent = text;
+    element.setAttribute("aria-pressed", String(active));
+    element.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      onClick();
+    });
+    container.appendChild(element);
+    return element;
+  };
+
+  addHeading(parent, labels().card_labels);
+  const modes = document.createElement("div");
+  modes.className = "hcc-native-appearance-row";
+  parent.appendChild(modes);
+  for (const mode of ["text", "icons"]) {
+    button(modes, labels()[`card_labels_${mode}`], (state.statsConfig?.labelMode || "text") === mode,
+      () => command("labelMode", mode));
+  }
+
+  addHeading(parent, labels().selection_border);
+  const border = state.selectionBorder || {};
+  const controls = document.createElement("div");
+  controls.className = "hcc-native-appearance-row";
+  parent.appendChild(controls);
+  button(controls, labels().selection_border_custom, Boolean(border.enabled),
+    () => command("borderEnabled", String(!border.enabled)));
+  button(controls, labels().selection_border_default, false, () => command("borderDefault", "default"));
+
+  let color = /^[0-9a-fA-F]{6}$/.test(border.color || "") ? border.color.toUpperCase() : "FFFFFF";
+  const picker = document.createElement("div");
+  picker.className = "hcc-native-color-picker";
+  parent.appendChild(picker);
+  const presets = document.createElement("div");
+  presets.className = "hcc-native-color-presets";
+  picker.appendChild(presets);
+  for (const preset of ["FFFFFF", "FFCC66", "FF8C00", "FF3333", "66DD66", "55CCFF", "5577FF", "CC66FF"]) {
+    const swatch = button(presets, "", color === preset, () => command("borderColor", preset));
+    swatch.classList.add("hcc-native-color-swatch");
+    swatch.style.backgroundColor = `#${preset}`;
+    swatch.setAttribute("aria-label", `#${preset}`);
+    swatch.title = `#${preset}`;
+  }
+
+  const hex = document.createElement("input");
+  hex.type = "text";
+  hex.className = "hcc-native-color-hex";
+  hex.maxLength = 7;
+  hex.setAttribute("aria-label", labels().selection_border_hex);
+  const channels = [];
+  const updatePicker = () => {
+    hex.value = `#${color}`;
+    const rgb = [0, 2, 4].map((offset) => parseInt(color.slice(offset, offset + 2), 16));
+    channels.forEach(({ bar, marker }, index) => {
+      const low = rgb.slice();
+      const high = rgb.slice();
+      low[index] = 0;
+      high[index] = 255;
+      bar.style.background = `linear-gradient(to right, rgb(${low.join(",")}), rgb(${high.join(",")}))`;
+      marker.style.left = `${rgb[index] / 255 * 100}%`;
+      bar.setAttribute("aria-valuenow", String(rgb[index]));
+    });
+  };
+  for (const [index, label] of ["R", "G", "B"].entries()) {
+    const row = document.createElement("div");
+    row.className = "hcc-native-color-channel";
+    const name = document.createElement("span");
+    name.textContent = label;
+    row.appendChild(name);
+    const bar = document.createElement("div");
+    bar.className = "hcc-native-color-bar";
+    bar.setAttribute("role", "slider");
+    bar.setAttribute("aria-label", label);
+    bar.setAttribute("aria-valuemin", "0");
+    bar.setAttribute("aria-valuemax", "255");
+    const marker = document.createElement("div");
+    marker.className = "hcc-native-color-marker";
+    bar.appendChild(marker);
+    row.appendChild(bar);
+    picker.appendChild(row);
+    channels.push({ bar, marker });
+    bar.addEventListener("mousedown", (event) => {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (colorDragCleanup) colorDragCleanup();
+      const update = (moveEvent) => {
+        const rect = bar.getBoundingClientRect();
+        if (!rect.width) return;
+        const value = Math.round(Math.max(0, Math.min(1, (moveEvent.clientX - rect.left) / rect.width)) * 255);
+        const part = value.toString(16).padStart(2, "0").toUpperCase();
+        color = color.slice(0, index * 2) + part + color.slice(index * 2 + 2);
+        updatePicker();
+      };
+      const finish = (upEvent) => {
+        update(upEvent);
+        colorDragCleanup();
+        command("borderColor", color);
+      };
+      colorDragCleanup = () => {
+        document.removeEventListener("mousemove", update);
+        document.removeEventListener("mouseup", finish);
+        colorDragCleanup = null;
+      };
+      document.addEventListener("mousemove", update);
+      document.addEventListener("mouseup", finish);
+      update(event);
+    });
+  }
+  picker.appendChild(hex);
+  hex.addEventListener("click", (event) => event.stopPropagation());
+  hex.addEventListener("change", () => {
+    const value = hex.value.trim().replace(/^#/, "");
+    if (/^[0-9a-fA-F]{6}$/.test(value)) command("borderColor", value.toUpperCase());
+    else {
+      console.warn("[mod_hangar_carousel_classic] Invalid border color; expected six hexadecimal digits");
+      updatePicker();
+    }
+  });
+  updatePicker();
+}
+
 function renderNativeFilterPanel() {
   const popover = document.querySelector('[class*="FilterPopover_popover_"]');
   if (!popover) return;
@@ -471,7 +638,7 @@ function renderNativeFilterPanel() {
     nativeContent.appendChild(section);
   }
 
-  const signature = JSON.stringify([state.enabled, state.filters, state.activeFilters, state.sorting, state.actionCards, state.carousel]);
+  const signature = JSON.stringify([state.enabled, state.filters, state.activeFilters, state.sorting, state.actionCards, state.carousel, state.statsConfig, state.selectionBorder]);
   if (section.dataset.signature === signature) return;  // Early exit if no state change
   section.dataset.signature = signature;
   hideTooltip();
@@ -631,8 +798,10 @@ function renderNativeFilterPanel() {
     });
     carouselRows.appendChild(button);
   }
+  renderCardAppearance(newSection);
   
   // Replace old section with new one (clears all old event listeners)
+  if (colorDragCleanup) colorDragCleanup();
   section.parentElement.replaceChild(newSection, section);
 }
 

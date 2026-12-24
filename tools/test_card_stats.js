@@ -10,6 +10,8 @@ class Element {
     this.dataset = {};
     this.className = "";
     this.attributes = {};
+    this.style = {};
+    this.listeners = {};
     this.classList = {
       add: (name) => { if (!this.className.split(" ").includes(name)) this.className += ` ${name}`; },
       contains: (name) => this.className.split(" ").includes(name)
@@ -21,6 +23,11 @@ class Element {
     if (name === "class") this.className = value;
   }
   removeAttribute(name) { delete this.attributes[name]; }
+  addEventListener(name, callback) { this.listeners[name] = callback; }
+  dispatch(name, event = {}) {
+    if (this.listeners[name]) this.listeners[name]({ preventDefault() {}, stopPropagation() {}, ...event });
+  }
+  getBoundingClientRect() { return { left: 10, width: 100 }; }
   querySelector() { return null; }
   appendChild(child) { child.parentElement = this; this.children.push(child); }
   remove() {
@@ -34,9 +41,16 @@ class Element {
 const sourcePath = path.join(__dirname, "..", "res", "gui", "gameface", "mods", "hcc",
   "hangar_carousel_classic", "hangar_carousel_classic.js");
 let cards = [new Element("vehicleCard-1"), new Element("vehicleCard-2")];
-const model = { stateJson: "", activeFiltersJson: "[]" };
+const head = new Element("head");
+const commands = [];
+const documentListeners = {};
+const model = { stateJson: "", activeFiltersJson: "[]",
+  onSetCardAppearance: (value) => commands.push(JSON.parse(JSON.stringify(value))) };
 const context = vm.createContext({
   document: {
+    head,
+    addEventListener: (name, callback) => { documentListeners[name] = callback; },
+    removeEventListener: (name) => { delete documentListeners[name]; },
     querySelectorAll: () => cards,
     createElement: () => new Element(),
     createElementNS: () => new Element()
@@ -132,4 +146,57 @@ assert.deepEqual(cells.map((cell) => cell.textContent),
 assert.ok(cells.every((cell) => cell.children.length === 0), "Switching back must remove icons");
 assert.ok(cells.every((cell) => !cell.classList.contains("hcc-card-stat--icon")),
   "Text cells must keep the original layout");
+vm.runInContext('state = {enabled: true, selectionBorder: {enabled: true, color: "FF8C00"}}; applySelectionBorder()', context);
+assert.equal(head.children.length, 1);
+assert.match(head.children[0].textContent, /vehicleCard-/);
+assert.match(head.children[0].textContent, /Slot_base__selected_/);
+assert.match(head.children[0].textContent, /Slot_selected_/);
+assert.match(head.children[0].textContent, /border-color: #FF8C00 !important/);
+vm.runInContext('state.selectionBorder.color = "55CCFF"; applySelectionBorder()', context);
+assert.equal(head.children.length, 1);
+assert.match(head.children[0].textContent, /#55CCFF/);
+vm.runInContext('state.selectionBorder.color = "bad;}"; applySelectionBorder()', context);
+assert.equal(head.children.length, 0, "Invalid colors must remove the override");
+vm.runInContext('state.selectionBorder.color = "FFFFFF"; applySelectionBorder(); state.enabled = false; applySelectionBorder()', context);
+assert.equal(head.children.length, 0, "Disabling HCC must restore the client border");
+vm.runInContext('state.enabled = true; state.selectionBorder.enabled = false; applySelectionBorder()', context);
+assert.equal(head.children.length, 0, "Disabled custom borders must preserve the client appearance");
+
+const panel = new Element();
+context.panel = panel;
+vm.runInContext('state = {statsConfig: {labelMode: "text"}, selectionBorder: {enabled: false, color: "FFFFFF"}}; renderCardAppearance(panel)', context);
+panel.children[1].children[1].dispatch("click");
+assert.deepEqual(commands.pop(), { setting: "labelMode", value: "icons" });
+panel.children[3].children[0].dispatch("click");
+assert.deepEqual(commands.pop(), { setting: "borderEnabled", value: "true" });
+const picker = panel.children[4];
+picker.children[0].children[2].dispatch("click");
+assert.deepEqual(commands.pop(), { setting: "borderColor", value: "FF8C00" });
+const hex = picker.children[4];
+hex.value = "#aabbcc";
+hex.dispatch("change");
+assert.deepEqual(commands.pop(), { setting: "borderColor", value: "AABBCC" });
+hex.value = "bad";
+hex.dispatch("change");
+assert.equal(commands.length, 0, "Invalid colors must not be sent");
+const red = picker.children[1].children[1];
+red.dispatch("mousedown", { button: 0, clientX: 60 });
+documentListeners.mouseup({ clientX: 60 });
+assert.deepEqual(commands.pop(), { setting: "borderColor", value: "80FFFF" });
+assert.equal(documentListeners.mousemove, undefined, "Dragging must clean up document listeners");
+panel.children[3].children[1].dispatch("click");
+assert.deepEqual(commands.pop(), { setting: "borderDefault", value: "default" });
+
+let mounted = new Element();
+const nativeContent = { replaceChild: (next) => { mounted = next; mounted.parentElement = nativeContent; } };
+mounted.parentElement = nativeContent;
+const popover = { querySelectorAll: () => [{ parentElement: nativeContent }],
+  querySelector: () => mounted };
+context.document.querySelector = () => popover;
+vm.runInContext('state = {enabled: true, filters: [], sorting: {}, carousel: {rows: 2}, statsConfig: {labelMode: "text"}, selectionBorder: {enabled: false, color: "FFFFFF"}}; renderNativeFilterPanel()', context);
+assert.ok(mounted.children.some((element) => element.textContent === "Card statistic labels"));
+assert.ok(mounted.children.some((element) => element.textContent === "Selected vehicle border"));
+const previous = mounted;
+vm.runInContext('state.statsConfig.labelMode = "icons"; renderNativeFilterPanel()', context);
+assert.notEqual(mounted, previous, "Changing the mode must update the visible panel");
 console.log("Card-stat off/on, minimum-battle exclusion, changed card set and recycled card tests passed.");

@@ -50,7 +50,7 @@ try:
 except Exception:
     carousel_filter_module = None
 MOD_ID = 'mod_hangar_carousel_classic'
-MOD_VERSION = '1.0.32'
+MOD_VERSION = '1.0.34'
 MOD_LINKAGE_ID = 'mod_hangar.carousel.classic'
 PLAYLIST_ID_PREFIX = 'mhcc_'
 PREFERENCES_DIR = getPreferencesDirPath()
@@ -126,6 +126,7 @@ DEFAULT_CONFIG = {'schemaVersion': 5,
                           'marksOnGun'],
                'minimumBattles': 1,
                'labelMode': 'text'},
+ 'selectionBorder': {'enabled': False, 'color': 'FFFFFF'},
  'sorting': {'enabled': True,
              'nations_order': [],
              'types_order': [],
@@ -991,6 +992,7 @@ def _build_lightweight_payload():
     payload['hangarActive'] = True
     payload['filtering'] = {'enabled': bool(CONFIG.get('filtering', {}).get('enabled', True))}
     payload['statsConfig'] = _normalized_card_stats_config(CONFIG.get('cardStats', {}))
+    payload['selectionBorder'] = _normalized_selection_border(CONFIG.get('selectionBorder', {}))
     payload['sorting'] = {'enabled': bool(CONFIG.get('sorting', {}).get('enabled', True)),
                           'options': _get_sort_option_keys(),
                           'criteria': [criterion[1:] if criterion.startswith('-') else criterion for criterion in _get_configured_sorting_criteria()] if _sort_mode() != 'default' else [],
@@ -1566,6 +1568,27 @@ def _normalized_card_stats_config(raw_stats_config):
     except Exception:
         stats_config['minimumBattles'] = 1
     return stats_config
+
+
+def _normalize_selection_color(value):
+    if not isinstance(value, basestring):
+        return None
+    color = value.strip().lstrip('#').upper()
+    if len(color) != 6 or any(char not in '0123456789ABCDEF' for char in color):
+        return None
+    return color
+
+
+def _normalized_selection_border(raw_config):
+    if not isinstance(raw_config, dict):
+        LOGGER.warning('Invalid selected vehicle border configuration: %r', raw_config)
+        raw_config = {}
+    raw_color = raw_config.get('color', 'FFFFFF')
+    color = _normalize_selection_color(raw_color)
+    if color is None:
+        LOGGER.warning('Invalid selected vehicle border color: %r', raw_color)
+        color = 'FFFFFF'
+    return {'enabled': bool(raw_config.get('enabled', False)), 'color': color}
 
 
 DEFAULT_NATIONS_ORDER = ('ussr', 'germany', 'usa', 'china', 'france', 'uk',
@@ -2173,6 +2196,7 @@ def _build_payload():
      'filtering': {'enabled': bool(CONFIG.get('filtering', {}).get('enabled', True))},
      'stats': stats,
      'statsConfig': stats_config,
+     'selectionBorder': _normalized_selection_border(CONFIG.get('selectionBorder', {})),
      'sorting': {'enabled': bool(CONFIG.get('sorting', {}).get('enabled', True)),
                  'options': _get_sort_option_keys(),
                  'criteria': [criterion[1:] if criterion.startswith('-') else criterion for criterion in _get_configured_sorting_criteria()] if _sort_mode() != 'default' else [],
@@ -2192,15 +2216,48 @@ def _build_payload():
     return LAST_PAYLOAD
 
 
-class HangarCarouselClassicModel(ViewModel):
-    __slots__ = ('onToggleFilter', 'onRefresh', 'onSetCarouselRows', 'onSetSorting')
+def _set_card_appearance(setting, value):
+    if not CONFIG.get('enabled', True):
+        return
+    changes = {}
+    if setting == 'labelMode' and value in ('text', 'icons'):
+        CONFIG.setdefault('cardStats', {})['labelMode'] = value
+        changes['cardStatsLabelMode'] = 1 if value == 'icons' else 0
+    elif setting == 'borderEnabled' and value in ('true', 'false'):
+        border = _normalized_selection_border(CONFIG.get('selectionBorder', {}))
+        border['enabled'] = value == 'true'
+        CONFIG['selectionBorder'] = border
+        changes['selectionBorderEnabled'] = border['enabled']
+    elif setting == 'borderColor':
+        color = _normalize_selection_color(value)
+        if color is None:
+            LOGGER.warning('Invalid selected vehicle border color from GameFace: %r', value)
+            return
+        border = _normalized_selection_border(CONFIG.get('selectionBorder', {}))
+        border['color'] = color
+        CONFIG['selectionBorder'] = border
+        changes['selectionBorderColor'] = color
+    elif setting == 'borderDefault' and value == 'default':
+        CONFIG['selectionBorder'] = {'enabled': False, 'color': 'FFFFFF'}
+        changes.update(selectionBorderEnabled=False, selectionBorderColor='FFFFFF')
+    else:
+        LOGGER.warning('Invalid card appearance setting from GameFace: %r=%r', setting, value)
+        return
+    _save_config()
+    _update_msa_settings(changes)
+    _refresh_models_lightweight('card appearance changed')
 
-    def __init__(self, properties=2, commands=4):
+
+class HangarCarouselClassicModel(ViewModel):
+    __slots__ = ('onToggleFilter', 'onRefresh', 'onSetCarouselRows', 'onSetSorting', 'onSetCardAppearance')
+
+    def __init__(self, properties=2, commands=5):
         super(HangarCarouselClassicModel, self).__init__(properties=properties, commands=commands)
         self.onToggleFilter += self.__on_toggle_filter
         self.onRefresh += self.__on_refresh
         self.onSetCarouselRows += self.__on_set_carousel_rows
         self.onSetSorting += self.__on_set_sorting
+        self.onSetCardAppearance += self.__on_set_card_appearance
         MODELS.append(self)
         _register_callback(0.1, self.refresh)
 
@@ -2224,6 +2281,7 @@ class HangarCarouselClassicModel(ViewModel):
         self.onRefresh = self._addCommand('onRefresh')
         self.onSetCarouselRows = self._addCommand('onSetCarouselRows')
         self.onSetSorting = self._addCommand('onSetSorting')
+        self.onSetCardAppearance = self._addCommand('onSetCardAppearance')
 
     def refresh(self):
         try:
@@ -2257,8 +2315,18 @@ class HangarCarouselClassicModel(ViewModel):
             return
         try:
             _set_carousel_rows(args.get('rows', 2) if args else 2)
+            _update_msa_settings({'carouselRows': 0 if _carousel_auto() else _carousel_rows() or 2})
         except Exception:
             LOGGER.exception('Unable to change carousel row count')
+
+    def __on_set_card_appearance(self, args):
+        try:
+            if not isinstance(args, dict):
+                LOGGER.warning('Invalid card appearance command from GameFace: %r', args)
+                return
+            _set_card_appearance(args.get('setting'), args.get('value'))
+        except Exception:
+            LOGGER.exception('Unable to change card appearance')
 
     def __on_set_sorting(self, args):
         if not CONFIG.get('enabled', True):
@@ -2689,6 +2757,11 @@ SETTINGS_TEXT = {'en': {'display': u'Carousel and cards',
     'cardStatsTooltip': u'Enable or disable the statistics overlay on vehicle cards. The fields below control which values are shown.',
     'cardStatsLabelMode': u'Card statistic labels',
     'cardStatsLabelModeTooltip': u'Display statistic categories as text or icons on vehicle cards.',
+    'selectionBorderEnabled': u'Custom selected vehicle border',
+    'selectionBorderEnabledTooltip': u'Use a custom color for the selected vehicle card border. Disable to keep the original client appearance.',
+    'selectionBorderColor': u'Selected vehicle border color',
+    'selectionBorderColorTooltip': u'Choose a color or one of the preset colors for the selected vehicle card.',
+    'selectionBorderDefault': u'Default',
     'minBattles': u'Minimum battles for card statistics',
     'minBattlesTooltip': u'Only vehicles with at least this many battles receive a card-statistics overlay.',
     'rows': u'Carousel rows',
@@ -2747,13 +2820,38 @@ def _unregister_settings_callback():
     except Exception:
         LOGGER.exception('Unable to unregister ModsSettingsAPI callback')
         return False
+    if callable(getattr(MSA_API, 'setControlValue', None)):
+        try:
+            MSA_API.onButtonClicked -= _on_msa_button_clicked
+        except ValueError:
+            LOGGER.debug('ModsSettingsAPI button callback was already unregistered')
+        except Exception:
+            LOGGER.exception('Unable to unregister ModsSettingsAPI button callback')
+            return False
     MSA_CALLBACK_REGISTERED = False
     return True
 
 
+def _on_msa_button_clicked(linkage, var_name, value):
+    if linkage != MOD_LINKAGE_ID or var_name != 'selectionBorderColor':
+        return
+    try:
+        if not MSA_API.setControlValue(linkage, 'selectionBorderEnabled', False):
+            LOGGER.warning('Unable to reset selected vehicle border setting')
+            return
+        if not MSA_API.setControlValue(linkage, 'selectionBorderColor', 'FFFFFF'):
+            LOGGER.warning('Unable to reset selected vehicle border color picker')
+    except Exception:
+        LOGGER.exception('Unable to reset selected vehicle border controls')
+
+
 def _set_mods_settings_template(g_mods_settings_api, template):
     try:
-        g_mods_settings_api.setModTemplate(MOD_LINKAGE_ID, template, _on_settings_changed)
+        if callable(getattr(g_mods_settings_api, 'setControlValue', None)):
+            g_mods_settings_api.setModTemplate(MOD_LINKAGE_ID, template, _on_settings_changed,
+                                               _on_msa_button_clicked)
+        else:
+            g_mods_settings_api.setModTemplate(MOD_LINKAGE_ID, template, _on_settings_changed)
         return True
     except TypeError:
         try:
@@ -2789,6 +2887,17 @@ def _register_settings():
         rows_value = 0 if _carousel_auto() else _carousel_rows() or 2
         card_stats = _normalized_card_stats_config(CONFIG.get('cardStats', {}))
         card_stat_fields = card_stats.get('fields', [])
+        selection_border = _normalized_selection_border(CONFIG.get('selectionBorder', {}))
+        color_control = templates.createColorChoice(
+            text['selectionBorderColor'], 'selectionBorderColor', selection_border['color'],
+            tooltip=_settings_tooltip(text['selectionBorderColor'], text['selectionBorderColorTooltip']))
+        if callable(getattr(g_mods_settings_api, 'setControlValue', None)):
+            color_control['button'] = templates.createButton(width=80, height=26,
+                                                             text=text['selectionBorderDefault'])
+        else:
+            LOGGER.warning('ModsSettingsAPI does not support the selected border default button')
+        color_control['presets'] = ['FFFFFF', 'FFCC66', 'FF8C00', 'FF3333',
+                                    '66DD66', '55CCFF', '5577FF', 'CC66FF']
         
         # Format for display in UI (join with commas)
         criteria_str = ', '.join(sorting_criteria)
@@ -2804,6 +2913,9 @@ def _register_settings():
          templates.createDropdown(text['cardStatsLabelMode'], 'cardStatsLabelMode', [u'Text', u'Icons'],
                                   1 if card_stats['labelMode'] == 'icons' else 0,
                                   tooltip=_settings_tooltip(text['cardStatsLabelMode'], text['cardStatsLabelModeTooltip'])),
+         templates.createCheckbox(text['selectionBorderEnabled'], 'selectionBorderEnabled', selection_border['enabled'],
+                                  tooltip=_settings_tooltip(text['selectionBorderEnabled'], text['selectionBorderEnabledTooltip'])),
+         color_control,
          templates.createLabel(text['cardStatsFields']),
          templates.createCheckbox(u'Battles', 'showBattles', 'battles' in card_stat_fields),
          templates.createCheckbox(u'Win rate', 'showWinRate', 'winRate' in card_stat_fields),
@@ -2848,14 +2960,17 @@ def _register_settings():
                                   tooltip=_settings_tooltip(text['hideRestoreTank'], text['hideRestoreTankTooltip']))]
         
         template = {'modDisplayName': u'Hangar Carousel Classic',
-         'settingsVersion': 8,
+         'settingsVersion': 9,
          'enabled': bool(CONFIG.get('enabled', True)),
          'column1': column1,
          'column2': column2}
         # MSA owns this callback and removes it on module unload. Keep it active
         # while disabled through MSA so the same control can re-enable HCC.
-        previous_template = dict(template, settingsVersion=7)
+        previous_template = dict(template, settingsVersion=8)
         previous_settings = g_mods_settings_api.getModSettings(MOD_LINKAGE_ID, previous_template)
+        if not isinstance(previous_settings, dict):
+            previous_template['settingsVersion'] = 7
+            previous_settings = g_mods_settings_api.getModSettings(MOD_LINKAGE_ID, previous_template)
         MSA_CALLBACK_REGISTERED = _set_mods_settings_template(g_mods_settings_api, template)
         MSA_API = g_mods_settings_api
         saved_settings = g_mods_settings_api.getModSettings(MOD_LINKAGE_ID, template)
@@ -2864,9 +2979,10 @@ def _register_settings():
             if isinstance(previous_settings, dict):
                 _update_msa_settings({
                     key: value for key, value in previous_settings.items()
-                    if key in MSA_SETTINGS and key != 'cardStatsLabelMode'
+                    if key in MSA_SETTINGS and key not in ('selectionBorderEnabled', 'selectionBorderColor')
                 })
             _sync_msa_sort_settings()
+            _update_msa_settings({'carouselRows': rows_value})
         SETTINGS_REGISTERED = True
         LOGGER.info('ModsSettingsAPI integration registered (sorting + 4 HCC filters)')
     except Exception:
@@ -2921,6 +3037,15 @@ def _on_settings_changed(linkage, settings):
             current_fields = _normalized_card_stats_config(card_stats).get('fields', [])
             card_stats['fields'] = [field for field, setting_key in field_settings
                                     if bool(settings.get(setting_key, field in current_fields))]
+        selection_border = _normalized_selection_border(CONFIG.get('selectionBorder', {}))
+        selection_border['enabled'] = bool(settings.get('selectionBorderEnabled', selection_border['enabled']))
+        color_value = settings.get('selectionBorderColor', selection_border['color'])
+        color = _normalize_selection_color(color_value)
+        if color is None:
+            LOGGER.warning('Invalid selected vehicle border color: %r', color_value)
+        else:
+            selection_border['color'] = color
+        CONFIG['selectionBorder'] = selection_border
         sorting = CONFIG.setdefault('sorting', {})
         filtering = CONFIG.setdefault('filtering', {})
         if filtering is not None:

@@ -94,7 +94,16 @@ Adjust `-GameRoot` and `-PackagePath` to your actual paths. The script requires 
 
 - ### Mod Menu and settings dialog (optional)
 
-HCC works without Aslain's Mod Menu and ModsSettingsBridge. Without these add-ons, you can still use the filters directly in the native carousel filter panel. A compatible ModsSettingsAPI integration adds an HCC settings section with options for statistics fields and text/icon labels, filters, sorting rules, and carousel row count. Mod Menu and ModsSettingsBridge are not included in the HCC Full Package.
+HCC works without Aslain's Mod Menu and ModsSettingsBridge. The native carousel filter panel provides individual HCC filters, sorting controls, and carousel row selection. The separate settings dialog offers additional controls not available in that panel:
+
+- Enable or disable HCC, filtering, sorting, and card statistics individually.
+- Select statistic fields and the minimum battle count.
+- Set custom nation and vehicle-type priorities and enter sorting criteria with individual directions.
+- Hide the buy-vehicle, buy-slot, and restore-vehicle cards.
+
+These settings can also be edited in HCC's configuration while the game is closed. Text/icon statistic labels and the selected-card border color are selectable in both the panel and the separate settings dialog.
+
+Mod Menu and ModsSettingsBridge are not included in the HCC Full Package.
 
 - ### After installation
 

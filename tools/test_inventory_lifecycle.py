@@ -58,8 +58,10 @@ class InventoryLifecycleTests(unittest.TestCase):
                  '_is_allowed_hangar_path', '_is_hangar_context_active',
                  '_bind_hangar_space_events', '_unbind_hangar_space_events',
                  '_on_hangar_space_event', '_on_settings_changed',
-                 '_unregister_settings_callback',
-                 '_normalized_card_stats_config', '_refresh_all_models',
+                 '_unregister_settings_callback', '_on_msa_button_clicked',
+                 '_set_card_appearance',
+                 '_normalized_card_stats_config', '_normalize_selection_color',
+                 '_normalized_selection_border', '_refresh_all_models',
                  '_native_provider_method', '_refresh_native_provider',
                  '_show_native_carousel', '_reapply_provider_carousel_state',
                  '_set_mods_settings_template',
@@ -170,6 +172,161 @@ class InventoryLifecycleTests(unittest.TestCase):
         callback(self.ns['MOD_LINKAGE_ID'], {'enabled': True, 'cardStatsLabelMode': 0})
         self.assertEqual(self.ns['CONFIG']['cardStats']['labelMode'], 'text')
 
+    def test_selected_border_settings_validate_and_reach_lightweight_payload(self):
+        self.ns['CONFIG']['enabled'] = True
+        self.ns['LAST_PAYLOAD'] = {'hangarActive': True, 'totalVehicles': 0,
+                                   'statsConfig': {'enabled': True}}
+        self.ns.update({
+            '_save_config': lambda: None,
+            '_apply_msa_filter_settings': lambda settings: None,
+            '_set_sorting_criteria': lambda criteria: None,
+            '_set_nations_order': lambda values: None,
+            '_set_types_order': lambda values: None,
+            '_set_carousel_rows': lambda rows, refresh: None,
+            '_refresh_models_lightweight': lambda reason: None,
+        })
+        callback = self.ns['_on_settings_changed']
+        callback(self.ns['MOD_LINKAGE_ID'], {
+            'enabled': True, 'selectionBorderEnabled': True, 'selectionBorderColor': '#12abef'})
+        expected = {'enabled': True, 'color': '12ABEF'}
+        self.assertEqual(self.ns['CONFIG']['selectionBorder'], expected)
+        self.assertEqual(self.ns['_build_lightweight_payload']()['selectionBorder'], expected)
+        callback(self.ns['MOD_LINKAGE_ID'], {
+            'enabled': True, 'selectionBorderEnabled': True, 'selectionBorderColor': 'bad;}'})
+        self.assertEqual(self.ns['CONFIG']['selectionBorder'], expected)
+        self.assertTrue(any('Invalid selected vehicle border color' in message
+                            for level, message in self.logger.messages if level == 'warning'))
+        callback(self.ns['MOD_LINKAGE_ID'], {
+            'enabled': True, 'selectionBorderEnabled': False, 'selectionBorderColor': '12ABEF'})
+        self.assertFalse(self.ns['_build_lightweight_payload']()['selectionBorder']['enabled'])
+
+    def test_default_border_button_updates_dialog_without_other_settings(self):
+        calls = []
+        class Api(object):
+            def setControlValue(self, linkage, name, value):
+                calls.append((linkage, name, value))
+                return True
+        self.ns['MSA_API'] = Api()
+        handler = self.ns['_on_msa_button_clicked']
+        handler('another.mod', 'selectionBorderColor', 'FF0000')
+        handler(self.ns['MOD_LINKAGE_ID'], 'anotherControl', 'FF0000')
+        self.assertEqual(calls, [])
+        handler(self.ns['MOD_LINKAGE_ID'], 'selectionBorderColor', 'FF0000')
+        self.assertEqual(calls, [(self.ns['MOD_LINKAGE_ID'], 'selectionBorderEnabled', False),
+                                 (self.ns['MOD_LINKAGE_ID'], 'selectionBorderColor', 'FFFFFF')])
+
+    def test_native_card_appearance_saves_and_synchronizes_only_requested_settings(self):
+        changes = []
+        saved = []
+        refreshed = []
+        self.ns['CONFIG']['enabled'] = True
+        self.ns.update({
+            '_save_config': lambda: saved.append(json.loads(json.dumps(self.ns['CONFIG']))),
+            '_update_msa_settings': lambda values: changes.append(values),
+            '_refresh_models_lightweight': lambda reason: refreshed.append(reason),
+        })
+        apply = self.ns['_set_card_appearance']
+        apply('labelMode', 'icons')
+        apply('borderColor', '#12abef')
+        apply('borderEnabled', 'true')
+        self.assertEqual(self.ns['CONFIG']['cardStats']['labelMode'], 'icons')
+        self.assertEqual(self.ns['CONFIG']['selectionBorder'], {'enabled': True, 'color': '12ABEF'})
+        self.assertEqual(changes, [{'cardStatsLabelMode': 1}, {'selectionBorderColor': '12ABEF'},
+                                   {'selectionBorderEnabled': True}])
+        apply('borderColor', 'not-a-color')
+        apply('labelMode', 'invalid')
+        self.assertEqual(len(saved), 3)
+        self.assertEqual(len(refreshed), 3)
+        apply('borderDefault', 'default')
+        self.assertEqual(saved[-1]['selectionBorder'], {'enabled': False, 'color': 'FFFFFF'})
+        self.assertEqual(changes[-1], {'selectionBorderEnabled': False, 'selectionBorderColor': 'FFFFFF'})
+        self.ns['CONFIG']['enabled'] = False
+        apply('labelMode', 'text')
+        self.assertEqual(len(saved), 4)
+
+    def test_native_card_appearance_synchronizes_real_msa_callback(self):
+        node = next(node for node in self.tree.body
+                    if isinstance(node, ast.FunctionDef) and node.name == '_update_msa_settings')
+        exec compile(ast.Module(body=[node]), self.source, 'exec') in self.ns
+        self.ns['CONFIG']['enabled'] = True
+        self.ns['MSA_SETTINGS'] = {'enabled': True, 'cardStatsLabelMode': 0,
+                                   'selectionBorderEnabled': False, 'selectionBorderColor': 'FFFFFF',
+                                   'minimumBattles': 42}
+        self.ns['_save_config'] = lambda: None
+        self.ns['_refresh_models_lightweight'] = lambda reason: None
+        namespace = self.ns
+
+        class Api(object):
+            def updateModSettings(self, linkage, settings):
+                namespace['_on_settings_changed'](linkage, settings)
+
+        self.ns['MSA_API'] = Api()
+        self.ns['_set_card_appearance']('labelMode', 'icons')
+        self.ns['_set_card_appearance']('borderColor', 'AABBCC')
+        self.assertEqual(self.ns['MSA_SETTINGS']['cardStatsLabelMode'], 1)
+        self.assertEqual(self.ns['MSA_SETTINGS']['selectionBorderColor'], 'AABBCC')
+        self.assertEqual(self.ns['MSA_SETTINGS']['minimumBattles'], 42)
+        self.assertFalse(self.ns['MSA_SYNCING'])
+        self.assertEqual(self.ns['CONFIG']['cardStats']['labelMode'], 'icons')
+
+    def test_carousel_rows_sync_in_both_directions_and_preserve_auto_mode(self):
+        names = ('_carousel_rows', '_carousel_auto', '_set_carousel_rows', '_update_msa_settings')
+        nodes = [node for node in self.tree.body
+                 if isinstance(node, ast.FunctionDef) and node.name in names]
+        model = next(node for node in self.tree.body
+                     if isinstance(node, ast.ClassDef) and node.name == 'HangarCarouselClassicModel')
+        handler = next(node for node in model.body
+                       if isinstance(node, ast.FunctionDef) and node.name == '__on_set_carousel_rows')
+        handler.name = 'set_rows_from_panel'
+        nodes.append(handler)
+        self.assertEqual(len(nodes), len(names) + 1)
+        exec compile(ast.Module(body=nodes), self.source, 'exec') in self.ns
+        self.ns['CONFIG']['enabled'] = True
+        self.ns.update({
+            'RUNTIME_STATE': {'carouselRows': 2, 'carouselRowsMode': 'manual'},
+            'MSA_SETTINGS': {'enabled': True, 'carouselRows': 2, 'minimumBattles': 42},
+            'MSA_SYNCING': False,
+            '_save_runtime': lambda: None,
+            '_save_config': lambda: None,
+            '_sync_auto_runtime_rows': lambda: 3,
+            '_sync_carousel_auto_property': lambda enabled: None,
+            '_refresh_models_lightweight': lambda reason: None,
+            '_apply_msa_filter_settings': lambda settings: None,
+            '_set_sorting_criteria': lambda criteria: None,
+            '_set_nations_order': lambda values: None,
+            '_set_types_order': lambda values: None,
+        })
+        calls = []
+        namespace = self.ns
+
+        class Api(object):
+            def updateModSettings(self, linkage, settings):
+                calls.append(dict(settings))
+                namespace['_on_settings_changed'](linkage, settings)
+
+        self.ns['MSA_API'] = Api()
+        panel = self.ns['set_rows_from_panel']
+        panel(None, {'rows': 4})
+        self.assertEqual(self.ns['RUNTIME_STATE']['carouselRows'], 4)
+        self.assertEqual(calls[-1]['carouselRows'], 4)
+        self.assertEqual(calls[-1]['minimumBattles'], 42)
+        panel(None, {'rows': 0})
+        self.assertEqual(self.ns['RUNTIME_STATE']['carouselRowsMode'], 'auto')
+        self.assertEqual(calls[-1]['carouselRows'], 0)
+        self.ns['_set_carousel_rows'](1, automatic=True)
+        self.assertEqual(self.ns['RUNTIME_STATE']['carouselRows'], 1)
+        self.assertEqual(self.ns['MSA_SETTINGS']['carouselRows'], 0)
+        count = len(calls)
+        settings = dict(self.ns['MSA_SETTINGS'], carouselRows=3)
+        self.ns['_on_settings_changed'](self.ns['MOD_LINKAGE_ID'], settings)
+        self.assertEqual(self.ns['RUNTIME_STATE']['carouselRowsMode'], 'manual')
+        self.assertEqual(self.ns['RUNTIME_STATE']['carouselRows'], 3)
+        self.assertEqual(len(calls), count)
+        panel(None, {'rows': 2})
+        settings = dict(self.ns['MSA_SETTINGS'], minimumBattles=7)
+        self.ns['_on_settings_changed'](self.ns['MOD_LINKAGE_ID'], settings)
+        self.assertEqual(self.ns['RUNTIME_STATE']['carouselRows'], 2)
+
     def test_new_card_stat_control_preserves_previous_msa_settings(self):
         names = ('_register_settings', '_update_msa_settings', '_sync_msa_sort_settings')
         nodes = [node for node in self.tree.body
@@ -184,14 +341,17 @@ class InventoryLifecycleTests(unittest.TestCase):
         class Templates(object):
             def __getattr__(self, name):
                 def create(*args, **kwargs):
+                    if name == 'createColorChoice':
+                        return {'type': 'ColorChoice', 'varName': args[1], 'value': args[2]}
                     return (name, args, kwargs)
                 return create
 
         class Api(object):
             def __init__(self):
                 self.settings = {'enabled': True, 'minimumBattles': 42,
-                                 'sortingCriteria': 'nation', 'showBattles': False}
-                self.version = 7
+                                 'sortingCriteria': 'nation', 'showBattles': False,
+                                 'cardStatsLabelMode': 0, 'carouselRows': 4}
+                self.version = 8
                 self.template = None
 
             def getModSettings(self, linkage, template):
@@ -199,15 +359,21 @@ class InventoryLifecycleTests(unittest.TestCase):
                     return None
                 return dict(self.settings)
 
-            def setModTemplate(self, linkage, template, callback):
+            def setModTemplate(self, linkage, template, callback, button_handler):
                 self.template = template
+                self.button_handler = button_handler
                 self.version = template['settingsVersion']
                 self.settings = {'enabled': True, 'minimumBattles': 1, 'showBattles': True,
-                                 'sortingCriteria': 'nation', 'cardStatsLabelMode': 1}
+                                 'sortingCriteria': 'nation', 'cardStatsLabelMode': 1,
+                                 'selectionBorderEnabled': False, 'selectionBorderColor': 'FFFFFF',
+                                 'carouselRows': 4}
 
             def updateModSettings(self, linkage, settings):
                 self.settings = dict(settings)
                 namespace['_on_settings_changed'](linkage, settings)
+
+            def setControlValue(self, linkage, name, value):
+                return True
 
         api = Api()
         self.ns.update({
@@ -223,11 +389,27 @@ class InventoryLifecycleTests(unittest.TestCase):
         })
         self.ns['CONFIG']['cardStats']['labelMode'] = 'icons'
         self.ns['_register_settings']()
-        self.assertEqual(api.version, 8)
+        self.assertEqual(api.version, 9)
         self.assertEqual(api.settings['minimumBattles'], 42)
         self.assertFalse(api.settings['showBattles'])
-        self.assertEqual(api.settings['cardStatsLabelMode'], 1)
+        self.assertEqual(api.settings['cardStatsLabelMode'], 0)
+        self.assertEqual(api.settings['carouselRows'], 2)
+        color_control = next(control for control in api.template['column1']
+                             if isinstance(control, dict) and control.get('varName') == 'selectionBorderColor')
+        self.assertEqual(color_control['type'], 'ColorChoice')
+        self.assertGreaterEqual(len(color_control['presets']), 5)
+        self.assertEqual(color_control['button'][2]['text'], 'Default')
+        self.assertEqual(api.button_handler, self.ns['_on_msa_button_clicked'])
+        self.assertFalse(api.settings['selectionBorderEnabled'])
         self.assertTrue(self.ns['SETTINGS_REGISTERED'])
+        api.version = 7
+        api.settings = {'enabled': True, 'minimumBattles': 73, 'sortingCriteria': 'nation'}
+        self.ns['SETTINGS_REGISTERED'] = False
+        self.ns['_carousel_auto'] = lambda: True
+        self.ns['_register_settings']()
+        self.assertEqual(api.version, 9)
+        self.assertEqual(api.settings['minimumBattles'], 73)
+        self.assertEqual(api.settings['carouselRows'], 0)
 
     def test_sorting_sync_preserves_hierarchy_and_other_msa_settings(self):
         names = ('_normalize_sort_criterion', '_normalize_sort_criteria',

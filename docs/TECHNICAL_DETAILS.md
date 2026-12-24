@@ -1,6 +1,6 @@
 # Hangar Carousel Classic – Technical Details
 
-This document describes the architecture, features, configuration, and packaging of **Hangar Carousel Classic (HCC) 1.0.33**, targeting WoT 2.4.2.2. It complements the [installation guide](./INSTALLATION.md).
+This document describes the architecture, features, configuration, and packaging of **Hangar Carousel Classic (HCC) 1.0.34**, targeting WoT 2.4.2.2. It complements the [installation guide](./INSTALLATION.md).
 
 ## Overview
 
@@ -64,7 +64,7 @@ You can select one to four rows manually. In automatic mode, the row count is ba
 | 17 to 24 | 3 |
 | More than 24 | 4 |
 
-Automatic mode uses the final vehicle list after filtering. No client restart is required.
+Automatic mode uses the final vehicle list after filtering. The selected mode or manual row count is synchronized between the panel and the optional settings dialog; automatic adjustments do not change the selected mode. No client restart is required.
 
 The release package includes changes for the standard hangar carousel, Comp 7, Frontline, and the vehicle tooltip. The project description explicitly states that HCC filtering and sorting are supported for the Frontline vehicle list; the Comp 7 changes extend carousel row support. Support for individual game modes may change with the client. Use a release that matches your client.
 
@@ -81,7 +81,9 @@ Vehicle cards can display these statistics:
 
 Statistics can be enabled or disabled globally. A minimum battle count controls which vehicles receive a statistics overlay, and the displayed fields can be selected. The tooltip extension is integrated into the native vehicle tooltip.
 
-The optional ModsSettingsAPI dialog can show statistic labels as text or icons. Battles, win rate, average damage, and Marks of Excellence use the shipped PNG icons; alpha damage and mastery use inline SVG icons.
+The native carousel filter panel and the optional ModsSettingsAPI dialog can show statistic labels as text or icons. Battles, win rate, average damage, and Marks of Excellence use the shipped PNG icons; alpha damage and mastery use inline SVG icons.
+
+The native panel offers presets, RGB sliders and hexadecimal entry for a custom selected-card border color; changes apply immediately. Default restores the native border. The option is disabled by default. In Aslain's Mod Menu 2.1.06 or newer, Default resets the picker and disables the custom border; apply the settings to restore the native client border.
 
 ### Action cards
 
@@ -93,7 +95,7 @@ HCC can optionally hide the native action cards at the end of the carousel for b
 
 When a supported ModsSettingsAPI integration is available, HCC registers an additional settings section. It can configure options including mod activation, filters, sorting, priority orders, card statistics, action cards, and carousel rows. HCC looks for the API through modules provided by the mod ecosystem and retries registration after a delay if the API is not yet available.
 
-Without this API, only the separate settings dialog is unavailable. The native HCC filter panel remains usable, and basic settings are still stored in the HCC configuration.
+Without this API, the native HCC filter panel remains usable, but it does not expose every dialog option. The dialog additionally controls overall HCC, filtering, sorting and statistics activation; individual statistics and their minimum battle count; custom nation and vehicle-type priorities; and action-card visibility. It also permits per-criterion sorting directions. These settings can alternatively be edited in the configuration while the game is closed.
 
 ### Configuration files
 
@@ -132,10 +134,10 @@ Example local build, validation, and explicit installation of the generated WOTM
 
 ```powershell
 .\tools\build.ps1
-.\tools\validate.ps1 -PackagePath .\dist\mod_hangar_carousel_classic_1.0.33.wotmod
+.\tools\validate.ps1 -PackagePath .\dist\mod_hangar_carousel_classic_1.0.34.wotmod
 .\tools\install.ps1 `
   -GameRoot "C:\Path\To\World_of_Tanks_EU" `
-  -PackagePath ".\dist\mod_hangar_carousel_classic_1.0.33.wotmod"
+  -PackagePath ".\dist\mod_hangar_carousel_classic_1.0.34.wotmod"
 ```
 Note: You need to change the GameRoot to the path used on your machine, like `C:\World_of_Tanks_EU` or wherever your game is installed.
 
@@ -157,5 +159,5 @@ Alternatively, pass `-Install` to install directly after a successful build. The
 - Build: [`tools/build.ps1`](../tools/build.ps1)
 - Package validation: [`tools/validate.ps1`](../tools/validate.ps1)
 - Installer: [`tools/install.ps1`](../tools/install.ps1)
-- Current source changes: [`RELEASE_NOTES_1.0.33.md`](./RELEASE_NOTES_1.0.33.md)
-- Previous published release: [`RELEASE_NOTES_1.0.32.md`](./RELEASE_NOTES_1.0.32.md)
+- Current source changes: [`RELEASE_NOTES_1.0.34.md`](./RELEASE_NOTES_1.0.34.md)
+- Previous published release: [`RELEASE_NOTES_1.0.33.md`](./RELEASE_NOTES_1.0.33.md)

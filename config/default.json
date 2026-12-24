@@ -18,6 +18,10 @@
     "minimumBattles": 1,
     "labelMode": "text"
   },
+  "selectionBorder": {
+    "enabled": false,
+    "color": "FFFFFF"
+  },
   "sorting": {
     "enabled": true,
     "nations_order": [],
